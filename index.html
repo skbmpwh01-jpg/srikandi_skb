@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRIKANDI - Sistem Informasi Kearsipan Dinamis Terintegrasi</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 via CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#0f294a',
+                            900: '#0a1d36',
+                            950: '#061224',
+                        },
+                        gold: {
+                            400: '#e2be6b',
+                            500: '#c8a048',
+                            600: '#a88332',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- ======================== TOAST NOTIFICATION CONTAINER ======================== -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ======================== HALAMAN LOGIN (TAMPILAN AWAL) ======================== -->
+    <div id="login-view" class="min-h-screen flex flex-col lg:flex-row bg-slate-100">
+        <!-- Left Panel: Branding Pemerintahan -->
+        <div class="lg:w-5/12 bg-gradient-to-br from-navy-950 via-navy-900 to-blue-900 text-white p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+            <!-- Decorative subtle pattern -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none">
+                <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+                    <defs>
+                        <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2be6b" stroke-width="0.5"/>
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+                </svg>
+            </div>
+
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-lg border border-gold-400/40">
+                        <i class="fa-solid fa-landmark text-navy-950 text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-extrabold tracking-wider text-white">SRIKANDI</h1>
+                        <p class="text-[11px] text-gold-400 font-medium tracking-widest uppercase">Pemerintahan Digital Terpadu</p>
+                    </div>
+                </div>
+
+                <h2 class="text-3xl lg:text-4xl font-bold leading-tight mb-4">
+                    Sistem Informasi Kearsipan Dinamis <span class="text-gold-400">Terintegrasi</span>
+                </h2>
+                <p class="text-slate-300 text-sm lg:text-base leading-relaxed max-w-md">
+                    Platform resmi pengelolaan naskah dinas elektronik, disposisi pimpinan, dan kearsipan statis/inaktif yang aman, akuntabel, dan terstandar nasional.
+                </p>
+            </div>
+
+            <div class="relative z-10 mt-10 pt-6 border-t border-white/10 hidden lg:block">
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                        <div class="text-gold-400 font-bold text-xl">6</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Hak Akses Role</div>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                        <div class="text-gold-400 font-bold text-xl">100%</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Paperless Office</div>
+                    </div>
+                    <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                        <div class="text-gold-400 font-bold text-xl">JRA</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Standar Arsip</div>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 mt-6 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-gold-400"></i>
+                    <span>Simulasi Aplikasi SRIKANDI &bull; Data tersimpan lokal (localStorage)</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Panel: Login Form & Demo Accounts -->
+        <div class="lg:w-7/12 p-6 sm:p-10 lg:p-12 flex flex-col justify-center items-center overflow-y-auto">
+            <div class="w-full max-w-2xl">
+                <!-- Card Login Form -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 mb-6">
+                    <div class="mb-6">
+                        <h3 class="text-xl font-bold text-navy-900">Masuk ke Akun Anda</h3>
+                        <p class="text-sm text-slate-500 mt-1">Gunakan NIP/Username dan kata sandi dinas Anda, atau pilih Akun Demo di bawah.</p>
+                    </div>
+
+                    <form id="login-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5 uppercase tracking-wide">NIP / Username</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-regular fa-user"></i>
+                                    </span>
+                                    <input type="text" id="login-username" required placeholder="Contoh: admin.instansi"
+                                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5 uppercase tracking-wide">Kata Sandi</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </span>
+                                    <input type="password" id="login-password" required placeholder="••••••••"
+                                        class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition">
+                                    <button type="button" id="toggle-password" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                                <input type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                Ingat sesi saya
+                            </label>
+                            <span class="text-xs text-slate-400">Password semua demo: <strong class="text-slate-600">123456</strong></span>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-navy-900 hover:bg-blue-900 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <span>Masuk ke Dashboard</span>
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Panel Akun Demo (6 Role) -->
+                <div>
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-gold-500"></i>
+                            Akun Demo (Klik untuk Masuk Cepat)
+                        </h4>
+                        <span class="text-[11px] text-slate-400">6 Role Tersedia</span>
+                    </div>
+                    <div id="demo-accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <!-- Diisi secara dinamis via JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== APLIKASI UTAMA (SETELAH LOGIN) ======================== -->
+    <div id="app-view" class="hidden min-h-screen flex bg-slate-100">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+        <!-- Sidebar Dinamis -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 bg-navy-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl lg:shadow-none">
+            <!-- Brand Header -->
+            <div class="h-16 px-5 flex items-center justify-between border-b border-white/10 bg-navy-950">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow">
+                        <i class="fa-solid fa-landmark text-navy-950 text-sm"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-white tracking-wider text-base block leading-none">SRIKANDI</span>
+                        <span class="text-[10px] text-gold-400 font-medium tracking-widest uppercase">Kearsipan Digital</span>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Active Role Indicator -->
+            <div class="p-4 border-b border-white/10 bg-navy-800/50">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Hak Akses Aktif</div>
+                <div id="sidebar-role-badge" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-gold-500/20 text-gold-400 border border-gold-500/30 text-xs font-semibold w-full">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span class="truncate">Administrator Instansi</span>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1">
+                <!-- Diisi dinamis berdasarkan role -->
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-white/10">
+                <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-red-600 text-white text-xs font-semibold transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar / Ganti Role</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Topbar -->
+            <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div class="truncate">
+                        <h1 id="topbar-title" class="text-base sm:text-lg font-bold text-navy-900 truncate">Dashboard</h1>
+                        <p id="topbar-subtitle" class="text-[11px] text-slate-500 hidden sm:block truncate">Ringkasan aktivitas dan statistik instansi</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <!-- Global Search (Desktop) -->
+                    <div class="hidden md:flex items-center relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 text-slate-400 text-xs"></i>
+                        <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" placeholder="Cari surat, arsip, satker..."
+                            class="pl-8 pr-4 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs w-48 lg:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                    </div>
+
+                    <!-- Notification Icon -->
+                    <button onclick="showNotificationsModal()" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" title="Notifikasi">
+                        <i class="fa-regular fa-bell text-lg"></i>
+                        <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+                    </button>
+
+                    <!-- Real-Time Sync Controls -->
+                    <div class="hidden sm:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1">
+                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="sync-status-label" class="text-[11px] font-semibold text-slate-700">Lokal</span>
+                        <button onclick="syncFromSheets(true)" class="ml-1 p-1 text-slate-600 hover:text-blue-700 transition" title="Sinkronkan Sekarang">
+                            <i id="sync-spin-icon" class="fa-solid fa-rotate text-xs"></i>
+                        </button>
+                        <button onclick="openSheetsConfigModal()" class="p-1 text-slate-600 hover:text-navy-900 transition" title="Pengaturan Google Sheets">
+                            <i class="fa-solid fa-gear text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+
+                    <!-- User Profile -->
+                    <div class="flex items-center gap-2.5">
+                        <div id="topbar-avatar" class="w-9 h-9 rounded-full bg-navy-900 text-gold-400 font-bold text-xs flex items-center justify-center shadow-sm shrink-0">
+                            AI
+                        </div>
+                        <div class="hidden sm:block text-left leading-tight">
+                            <div id="topbar-user-name" class="text-xs font-bold text-slate-800">Drs. Budi Santoso</div>
+                            <div id="topbar-user-title" class="text-[11px] text-slate-500">Kepala Biro Umum</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Logout / Switch Role Button -->
+                    <button onclick="logout()" class="p-2 rounded-xl text-slate-500 hover:text-red-600 hover:bg-red-50 transition sm:hidden" title="Keluar / Ganti Role">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Container -->
+            <main id="main-content" class="flex-1 p-4 sm:p-6 overflow-y-auto">
+                <!-- Dirender secara dinamis sesuai role dan menu aktif -->
+            </main>
+
+            <!-- Footer -->
+            <footer class="py-3 px-6 text-center sm:text-left text-[11px] text-slate-400 border-t border-slate-200 bg-white flex flex-col sm:flex-row justify-between items-center gap-1">
+                <span>&copy; 2026 <strong>SRIKANDI</strong> - Sistem Informasi Kearsipan Dinamis Terintegrasi</span>
+                <div class="flex items-center gap-3">
+                    <span id="footer-sync-meta" class="text-slate-400">Mode Lokal / Offline</span>
+                    <button onclick="openSheetsConfigModal()" class="text-blue-700 hover:underline font-medium">Konfigurasi Sheets</button>
+                    <button onclick="resetDemoData()" class="text-slate-500 hover:text-blue-600 underline decoration-dotted">Reset Data Simulasi</button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ======================== UNIVERSAL MODAL ======================== -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
+        <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 id="modal-title" class="text-base font-bold text-navy-900">Judul Modal</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto flex-1">
+                <!-- Isi modal dinamis -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KONFIGURASI ROLE, AKUN DEMO, & DATA SIMULASI (STATE + LOCALSTORAGE)
+        // =========================================================================
+        const STORAGE_KEY = 'srikandi_app_data_v1';
+        const SHEETS_CFG_KEY = 'srikandi_sheets_cfg_v1';
+        const SESSION_USER_KEY = 'srikandi_session_user_v1';
+        const SHEET_NAMES = ['Users', 'SatuanKerja', 'SuratMasuk', 'SuratKeluar', 'Disposisi', 'Arsip', 'LogAktivitas'];
+
+        // Helper proteksi XSS untuk mencegah injeksi HTML dari input pengguna
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function setButtonLoading(btn, loading, loadingText = 'Memproses...') {
+            if (!btn) return;
+            if (loading) {
+                btn.dataset.origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i><span>${loadingText}</span>`;
+            } else {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70', 'cursor-not-allowed');
+                if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+            }
+        }
+
+        let sheetsConfig = loadSheetsConfig();
+        let syncTimer = null;
+        let isSyncing = false;
+
+        function loadSheetsConfig() {
+            try {
+                const raw = localStorage.getItem(SHEETS_CFG_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        webAppUrl: (parsed.webAppUrl || '').trim(),
+                        intervalSec: Number(parsed.intervalSec ?? 30)
+                    };
+                }
+            } catch (e) {
+                console.warn('Gagal membaca konfigurasi Sheets:', e);
+            }
+            return { webAppUrl: '', intervalSec: 30 };
+        }
+
+        function saveSheetsConfig(cfg) {
+            sheetsConfig = {
+                webAppUrl: (cfg.webAppUrl || '').trim(),
+                intervalSec: Number(cfg.intervalSec ?? 30)
+            };
+            localStorage.setItem(SHEETS_CFG_KEY, JSON.stringify(sheetsConfig));
+            updateSyncIndicator();
+            setupAutoSync();
+        }
+
+        function isSheetsConnected() {
+            return Boolean(sheetsConfig.webAppUrl && /^https?:\/\//i.test(sheetsConfig.webAppUrl));
+        }
+
+        function updateSyncIndicator(stateText = null) {
+            const dot = document.getElementById('sync-status-dot');
+            const label = document.getElementById('sync-status-label');
+            const footerMeta = document.getElementById('footer-sync-meta');
+            const connected = isSheetsConnected();
+
+            if (dot && label) {
+                if (isSyncing) {
+                    dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-ping';
+                    label.textContent = 'Sync...';
+                } else if (connected) {
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                    label.textContent = stateText || 'Sheets Live';
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                    label.textContent = stateText || 'Lokal';
+                }
+            }
+            if (footerMeta) {
+                footerMeta.textContent = connected
+                    ? `Real-Time Google Sheets (${sheetsConfig.intervalSec ? sheetsConfig.intervalSec + 's' : 'Manual'})`
+                    : 'Mode Lokal / Offline (Belum ada Web App URL)';
+            }
+        }
+
+        function normalizeRoleKey(roleVal) {
+            const v = String(roleVal || '').toLowerCase().trim();
+            if (v.includes('administrator instansi') || v === 'admin_instansi') return 'admin_instansi';
+            if (v.includes('satuan kerja') || v === 'admin_satker') return 'admin_satker';
+            if (v.includes('pencatat') || v === 'pencatat_surat') return 'pencatat_surat';
+            if (v.includes('kearsipan') || v === 'unit_kearsipan') return 'unit_kearsipan';
+            if (v.includes('tata usaha') || v.includes('sekretaris') || v === 'tu_sekretaris') return 'tu_sekretaris';
+            return 'user';
+        }
+
+        function formatNowTimestamp() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        }
+
+        function normalizeSheetsPayload(raw) {
+            const payload = raw && raw.data ? raw.data : raw || {};
+            const users = (payload.Users || []).map((u, idx) => ({
+                id: u.id_user || idx + 1,
+                id_user: u.id_user || `USR-${idx + 1}`,
+                username: String(u.username || '').trim(),
+                nip: String(u.nip || u.id_user || '-'),
+                password: String(u.password || '123456'),
+                name: u.nama_lengkap || u.name || u.username,
+                nama_lengkap: u.nama_lengkap || u.name || u.username,
+                title: u.jabatan || u.role || 'Pegawai',
+                role: normalizeRoleKey(u.role),
+                role_label: u.role || 'User',
+                satker: u.satuan_kerja || u.satker || 'Sekretariat Utama',
+                satuan_kerja: u.satuan_kerja || u.satker || 'Sekretariat Utama',
+                email: u.email || '',
+                status: u.status || 'Aktif'
+            }));
+
+            const satkers = (payload.SatuanKerja || []).map((s, idx) => ({
+                id: s.id_satker || `SK-${idx + 1}`,
+                id_satker: s.id_satker || `SK-${idx + 1}`,
+                kode: s.kode_satker || s.kode || `01.0${idx + 1}`,
+                kode_satker: s.kode_satker || s.kode || `01.0${idx + 1}`,
+                nama: s.nama_satker || s.nama || '-',
+                nama_satker: s.nama_satker || s.nama || '-',
+                pimpinan: s.kepala_satker || s.pimpinan || '-',
+                kepala_satker: s.kepala_satker || s.pimpinan || '-',
+                pegawai: Number(s.pegawai || 25),
+                keterangan: s.keterangan || '',
+                status: s.status || 'Aktif'
+            }));
+
+            const disposisiRows = payload.Disposisi || [];
+            const suratMasuk = (payload.SuratMasuk || []).map((m, idx) => {
+                const disp = disposisiRows.find(d => String(d.id_surat_masuk) === String(m.id_surat));
+                return {
+                    id: m.id_surat || `SM-${idx + 1}`,
+                    id_surat: m.id_surat || `SM-${idx + 1}`,
+                    jenis: 'Masuk',
+                    no_agenda: m.no_agenda || '',
+                    nomor: m.no_surat || m.nomor || '-',
+                    no_surat: m.no_surat || m.nomor || '-',
+                    tanggal: m.tanggal_diterima || m.tanggal_surat || '',
+                    tanggal_surat: m.tanggal_surat || '',
+                    tanggal_diterima: m.tanggal_diterima || '',
+                    asal: m.pengirim || m.asal || '-',
+                    pengirim: m.pengirim || m.asal || '-',
+                    tujuan: m.satuan_kerja_tujuan || m.tujuan || '-',
+                    satuan_kerja_tujuan: m.satuan_kerja_tujuan || m.tujuan || '-',
+                    perihal: m.perihal || '-',
+                    sifat: m.sifat_surat || m.sifat || 'Biasa',
+                    sifat_surat: m.sifat_surat || m.sifat || 'Biasa',
+                    status: m.status || 'Diterima',
+                    file_url: m.file_url || '',
+                    created_by: m.created_by || '',
+                    disposisi: disp ? {
+                        id_disposisi: disp.id_disposisi,
+                        kepada: disp.penerima_disposisi,
+                        penerima_disposisi: disp.penerima_disposisi,
+                        pengirim_disposisi: disp.pengirim_disposisi,
+                        instruksi: disp.instruksi,
+                        batas_waktu: disp.batas_waktu,
+                        sifat: disp.sifat_disposisi || 'Segera',
+                        status_disposisi: disp.status_disposisi || 'Belum Dibaca',
+                        tanggal: disp.tanggal_disposisi || '',
+                        dibaca: disp.status_disposisi !== 'Belum Dibaca',
+                        tindakLanjut: disp.tindak_lanjut || ''
+                    } : null
+                };
+            });
+
+            const suratKeluar = (payload.SuratKeluar || []).map((k, idx) => ({
+                id: k.id_surat || `SKL-${idx + 1}`,
+                id_surat: k.id_surat || `SKL-${idx + 1}`,
+                jenis: 'Keluar',
+                no_agenda: k.no_agenda || '',
+                nomor: k.no_surat || k.nomor || 'DRAFT',
+                no_surat: k.no_surat || k.nomor || 'DRAFT',
+                tanggal: k.tanggal_surat || '',
+                tanggal_surat: k.tanggal_surat || '',
+                asal: k.satuan_kerja_pengirim || k.created_by || '-',
+                satuan_kerja_pengirim: k.satuan_kerja_pengirim || '',
+                tujuan: k.tujuan || '-',
+                perihal: k.perihal || '-',
+                sifat: k.sifat_surat || k.sifat || 'Biasa',
+                sifat_surat: k.sifat_surat || k.sifat || 'Biasa',
+                status: k.status || 'Draft',
+                file_url: k.file_url || '',
+                created_by: k.created_by || ''
+            }));
+
+            const arsip = (payload.Arsip || []).map((a, idx) => ({
+                id: a.id_arsip || `ARS-${idx + 1}`,
+                id_arsip: a.id_arsip || `ARS-${idx + 1}`,
+                kode: a.kode_klasifikasi || a.kode || '-',
+                kode_klasifikasi: a.kode_klasifikasi || a.kode || '-',
+                id_surat: a.id_surat || '',
+                jenis_surat: a.jenis_surat || 'Surat Masuk',
+                judul: a.uraian || a.judul || `Arsip ${a.id_surat || a.kode_klasifikasi}`,
+                satker: a.dicatat_oleh || '-',
+                tahun: Number(a.tahun || 2026),
+                retensi_aktif: a.retensi_aktif || '2 Tahun',
+                retensi_inaktif: a.retensi_inaktif || '5 Tahun',
+                retensi: `${a.retensi_aktif || '-'} / ${a.retensi_inaktif || '-'}`,
+                status: a.status_arsip || a.status || 'Aktif',
+                status_arsip: a.status_arsip || a.status || 'Aktif',
+                lokasi: a.lokasi_simpan || a.lokasi || '-',
+                lokasi_simpan: a.lokasi_simpan || a.lokasi || '-',
+                dicatat_oleh: a.dicatat_oleh || ''
+            }));
+
+            const logs = (payload.LogAktivitas || []).map((l, idx) => ({
+                id_log: l.id_log || `LOG-${idx + 1}`,
+                waktu: l.waktu || '',
+                user: l.username || l.user || 'Sistem',
+                username: l.username || l.user || 'Sistem',
+                role: l.role || 'Sistem',
+                aksi: l.aktivitas || l.aksi || '',
+                keterangan: l.keterangan || ''
+            })).reverse();
+
+            return {
+                users: users.length ? users : appData.users,
+                satkers: satkers.length ? satkers : appData.satkers,
+                surat: [...suratMasuk, ...suratKeluar],
+                suratMasuk,
+                suratKeluar,
+                disposisi: disposisiRows,
+                arsip: arsip.length ? arsip : appData.arsip,
+                logs: logs.length ? logs : appData.logs
+            };
+        }
+
+        async function sheetsGetAll() {
+            if (!isSheetsConnected()) return null;
+            const sep = sheetsConfig.webAppUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${sheetsConfig.webAppUrl}${sep}action=getAll&_t=${Date.now()}`, {
+                method: 'GET',
+                cache: 'no-store'
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            if (json.status && json.status !== 'success') {
+                throw new Error(json.message || 'Gagal membaca data Google Sheets');
+            }
+            return json;
+        }
+
+        async function sheetsMutation(action, sheetName, data = {}, idField = '', idValue = '') {
+            if (!isSheetsConnected()) return { offline: true };
+            // Menggunakan text/plain agar Apps Script Web App tidak memicu CORS preflight OPTIONS
+            const res = await fetch(sheetsConfig.webAppUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action, sheetName, data, idField, idValue })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            if (json.status && json.status !== 'success') {
+                throw new Error(json.message || `Gagal ${action} pada ${sheetName}`);
+            }
+            return json;
+        }
+
+        async function appendLogAktivitas(aktivitas, keterangan = '', overrideUser = null) {
+            const u = overrideUser || currentUser;
+            const logRow = {
+                id_log: 'LOG-' + Date.now(),
+                waktu: formatNowTimestamp(),
+                username: u ? u.username : 'guest',
+                role: u ? (u.role_label || ROLES[u.role]?.label || u.role) : 'Guest',
+                aktivitas,
+                keterangan
+            };
+            appData.logs.unshift({
+                id_log: logRow.id_log,
+                waktu: logRow.waktu,
+                user: logRow.username,
+                username: logRow.username,
+                role: logRow.role,
+                aksi: logRow.aktivitas,
+                keterangan: logRow.keterangan
+            });
+            saveData();
+
+            if (isSheetsConnected()) {
+                try {
+                    await sheetsMutation('add', 'LogAktivitas', logRow);
+                } catch (err) {
+                    console.warn('Gagal mengirim LogAktivitas ke Sheets:', err);
+                }
+            }
+        }
+
+        async function syncFromSheets(showFeedback = false) {
+            if (!isSheetsConnected()) {
+                updateSyncIndicator('Lokal');
+                if (showFeedback) showToast('Mode Lokal aktif. Atur Web App URL untuk sinkronisasi real-time.', 'info');
+                return;
+            }
+            if (isSyncing) return;
+            isSyncing = true;
+            const icon = document.getElementById('sync-spin-icon');
+            if (icon) icon.classList.add('fa-spin');
+            updateSyncIndicator('Sync...');
+
+            try {
+                const raw = await sheetsGetAll();
+                const norm = normalizeSheetsPayload(raw);
+                appData.users = norm.users;
+                appData.satkers = norm.satkers;
+                appData.surat = norm.surat;
+                appData.disposisi = norm.disposisi;
+                appData.arsip = norm.arsip;
+                appData.logs = norm.logs;
+                saveData();
+                renderDemoAccounts();
+                if (currentUser) renderContent();
+                updateSyncIndicator('Sheets Live');
+                if (showFeedback) showToast('Data tersinkronisasi secara real-time dengan Google Sheets.', 'success');
+            } catch (err) {
+                console.error(err);
+                updateSyncIndicator('Error');
+                if (showFeedback) showToast(`Gagal sinkronisasi: ${err.message}`, 'error');
+            } finally {
+                isSyncing = false;
+                if (icon) icon.classList.remove('fa-spin');
+                updateSyncIndicator();
+            }
+        }
+
+        function setupAutoSync() {
+            if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+            if (isSheetsConnected() && sheetsConfig.intervalSec > 0) {
+                syncTimer = setInterval(() => {
+                    if (!document.hidden) syncFromSheets(false);
+                }, sheetsConfig.intervalSec * 1000);
+            }
+        }
+
+        function openSheetsConfigModal() {
+            const codeGsSample = `const SS = SpreadsheetApp.getActiveSpreadsheet();
+const SHEETS = ['Users','SatuanKerja','SuratMasuk','SuratKeluar','Disposisi','Arsip','LogAktivitas'];
+function doGet(e) {
+  const out = {};
+  SHEETS.forEach(n => {
+    const sh = SS.getSheetByName(n);
+    if (!sh) { out[n] = []; return; }
+    const rows = sh.getDataRange().getValues();
+    if (rows.length < 2) { out[n] = []; return; }
+    const h = rows[0];
+    out[n] = rows.slice(1).map(r => Object.fromEntries(h.map((k,i)=>[k,r[i]])));
+  });
+  return ContentService.createTextOutput(JSON.stringify({status:'success',data:out})).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  const {action,sheetName,data,idField,idValue} = JSON.parse(e.postData.contents);
+  const sh = SS.getSheetByName(sheetName);
+  const h = sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];
+  if (action==='add') sh.appendRow(h.map(k => data[k] ?? ''));
+  if (action==='update') {
+    const rows = sh.getDataRange().getValues();
+    const idx = h.indexOf(idField);
+    for (let i=1;i<rows.length;i++) if (String(rows[i][idx])===String(idValue))
+      h.forEach((k,c)=>{ if (data[k]!==undefined) sh.getRange(i+1,c+1).setValue(data[k]); });
+  }
+  if (action==='delete') {
+    const rows = sh.getDataRange().getValues();
+    const idx = h.indexOf(idField);
+    for (let i=rows.length-1;i>=1;i--) if (String(rows[i][idx])===String(idValue)) sh.deleteRow(i+1);
+  }
+  return ContentService.createTextOutput(JSON.stringify({status:'success'})).setMimeType(ContentService.MimeType.JSON);
+}`;
+            openModal('Konfigurasi Google Sheets Real-Time & Code.gs', `
+                <form onsubmit="saveSheetsConfigForm(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+                        <input name="webAppUrl" type="url" value="${sheetsConfig.webAppUrl}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border rounded-xl text-xs font-mono">
+                        <p class="text-[11px] text-slate-400 mt-1">Kosongkan untuk menggunakan Mode Lokal/Offline (fallback localStorage).</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Interval Auto-Sync</label>
+                        <select name="intervalSec" class="w-full px-3 py-2 border rounded-xl text-xs">
+                            <option value="15" ${sheetsConfig.intervalSec === 15 ? 'selected' : ''}>Setiap 15 detik</option>
+                            <option value="30" ${sheetsConfig.intervalSec === 30 ? 'selected' : ''}>Setiap 30 detik</option>
+                            <option value="60" ${sheetsConfig.intervalSec === 60 ? 'selected' : ''}>Setiap 60 detik</option>
+                            <option value="0" ${sheetsConfig.intervalSec === 0 ? 'selected' : ''}>Manual saja</option>
+                        </select>
+                    </div>
+                    <details class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                        <summary class="text-xs font-bold text-navy-900 cursor-pointer">Panduan & Referensi Code.gs (7 Tab)</summary>
+                        <p class="text-[11px] text-slate-600 mt-2">Pastikan 7 tab tersedia: <code>Users</code>, <code>SatuanKerja</code>, <code>SuratMasuk</code>, <code>SuratKeluar</code>, <code>Disposisi</code>, <code>Arsip</code>, <code>LogAktivitas</code>. Deploy sebagai Web App (Execute as: Me, Access: Anyone).</p>
+                        <pre class="mt-2 p-2.5 bg-navy-950 text-slate-100 rounded-lg text-[10px] overflow-x-auto">${codeGsSample.replace(/</g, '&lt;')}</pre>
+                    </details>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-navy-900 rounded-xl">Simpan & Sinkronkan</button>
+                    </div>
+                </form>
+            `, 'max-w-2xl');
+        }
+
+        async function saveSheetsConfigForm(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            saveSheetsConfig({
+                webAppUrl: fd.get('webAppUrl'),
+                intervalSec: Number(fd.get('intervalSec'))
+            });
+            closeModal();
+            showToast('Konfigurasi Google Sheets disimpan.', 'success');
+            await syncFromSheets(true);
+        }
+
+        const ROLES = {
+            admin_instansi: {
+                label: 'Administrator Instansi',
+                short: 'Admin Instansi',
+                icon: 'fa-user-shield',
+                color: 'bg-navy-900',
+                badgeClass: 'bg-slate-100 text-navy-900 border-slate-300',
+                desc: 'Kelola satker, klasifikasi arsip, JRA, dan log sistem.'
+            },
+            admin_satker: {
+                label: 'Administrator Satuan Kerja',
+                short: 'Admin Satker',
+                icon: 'fa-users-gear',
+                color: 'bg-indigo-700',
+                badgeClass: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+                desc: 'Kelola pegawai, jabatan, dan penomoran otomatis satker.'
+            },
+            pencatat_surat: {
+                label: 'Pencatat Surat Utama',
+                short: 'Pencatat Surat',
+                icon: 'fa-inbox',
+                color: 'bg-teal-700',
+                badgeClass: 'bg-teal-50 text-teal-800 border-teal-200',
+                desc: 'Registrasi surat masuk dan pantau surat keluar.'
+            },
+            unit_kearsipan: {
+                label: 'Unit Kearsipan',
+                short: 'Unit Kearsipan',
+                icon: 'fa-box-archive',
+                color: 'bg-amber-600',
+                badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+                desc: 'Kelola arsip inaktif, JRA, dan peminjaman arsip.'
+            },
+            tu_sekretaris: {
+                label: 'Tata Usaha / Sekretaris',
+                short: 'TU / Sekretaris',
+                icon: 'fa-user-tie',
+                color: 'bg-purple-700',
+                badgeClass: 'bg-purple-50 text-purple-800 border-purple-200',
+                desc: 'Disposisi surat masuk dan verifikasi naskah keluar.'
+            },
+            user: {
+                label: 'User (Pegawai / Pejabat)',
+                short: 'User',
+                icon: 'fa-user',
+                color: 'bg-blue-600',
+                badgeClass: 'bg-blue-50 text-blue-800 border-blue-200',
+                desc: 'Terima disposisi dan buat draft surat keluar.'
+            }
+        };
+
+        const DEFAULT_DATA = {
+            users: [
+                { id: 1, username: 'admin.instansi', nip: '197804122005011001', password: '123456', name: 'Drs. Budi Santoso, M.Si', title: 'Kepala Biro Organisasi & Arsip', role: 'admin_instansi', satker: 'Sekretariat Utama', status: 'Aktif' },
+                { id: 2, username: 'admin.satker', nip: '198209152008011004', password: '123456', name: 'Rina Wijaya, S.Kom', title: 'Koordinator TU Satker', role: 'admin_satker', satker: 'Dinas Komunikasi & Informatika', status: 'Aktif' },
+                { id: 3, username: 'pencatat.surat', nip: '199103222015022002', password: '123456', name: 'Agus Pratama, A.Md', title: 'Pengelola Persuratan Utama', role: 'pencatat_surat', satker: 'Sekretariat Utama', status: 'Aktif' },
+                { id: 4, username: 'unit.kearsipan', nip: '198711082011012007', password: '123456', name: 'Siti Aminah, S.IIP', title: 'Arsiparis Ahli Muda', role: 'unit_kearsipan', satker: 'Lembaga Kearsipan Daerah', status: 'Aktif' },
+                { id: 5, username: 'tu.sekretaris', nip: '198906172014032005', password: '123456', name: 'Dewi Lestari, S.AP', title: 'Sekretaris Pimpinan', role: 'tu_sekretaris', satker: 'Sekretariat Utama', status: 'Aktif' },
+                { id: 6, username: 'pegawai.user', nip: '199402102019031003', password: '123456', name: 'Andi Kurniawan, S.T', title: 'Analis Kebijakan Pertama', role: 'user', satker: 'Dinas Komunikasi & Informatika', status: 'Aktif' }
+            ],
+            satkers: [
+                { id: 'SK-01', kode: '01.01', nama: 'Sekretariat Utama', pimpinan: 'Drs. Budi Santoso, M.Si', pegawai: 48, status: 'Aktif' },
+                { id: 'SK-02', kode: '01.02', nama: 'Dinas Komunikasi & Informatika', pimpinan: 'Ir. Hendra Gunawan', pegawai: 64, status: 'Aktif' },
+                { id: 'SK-03', kode: '01.03', nama: 'Badan Perencanaan Pembangunan', pimpinan: 'Dr. Maya Puspita', pegawai: 52, status: 'Aktif' },
+                { id: 'SK-04', kode: '01.04', nama: 'Lembaga Kearsipan Daerah', pimpinan: 'Siti Aminah, S.IIP', pegawai: 29, status: 'Aktif' }
+            ],
+            surat: [
+                {
+                    id: 'SRT-101', jenis: 'Masuk', nomor: '005/BAPPENAS/XI/2026', tanggal: '2026-12-20',
+                    asal: 'Kementerian PPN / Bappenas', tujuan: 'Sekretaris Utama',
+                    perihal: 'Undangan Rapat Koordinasi Nasional SPBE 2027', sifat: 'Penting',
+                    status: 'Menunggu Disposisi',
+                    disposisi: null
+                },
+                {
+                    id: 'SRT-102', jenis: 'Masuk', nomor: '421/KEMENPAN/XII/2026', tanggal: '2026-12-21',
+                    asal: 'Kementerian PANRB', tujuan: 'Kepala Biro Organisasi',
+                    perihal: 'Evaluasi Kinerja Akuntabilitas Instansi Pemerintah', sifat: 'Rahasia',
+                    status: 'Baru',
+                    disposisi: null
+                },
+                {
+                    id: 'SRT-103', jenis: 'Masuk', nomor: '800/DISDIK/XII/2026', tanggal: '2026-12-19',
+                    asal: 'Dinas Pendidikan Provinsi', tujuan: 'Andi Kurniawan, S.T',
+                    perihal: 'Permintaan Data Integrasi Aplikasi Kearsipan', sifat: 'Biasa',
+                    status: 'Terdisposisi',
+                    disposisi: { kepada: 'Andi Kurniawan, S.T', instruksi: 'Segera siapkan data teknis dan laporkan besok pagi.', sifat: 'Segera', tanggal: '2026-12-19', dibaca: false, tindakLanjut: '' }
+                },
+                {
+                    id: 'SRT-104', jenis: 'Keluar', nomor: '090/SKT/XII/2026', tanggal: '2026-12-22',
+                    asal: 'Andi Kurniawan, S.T', tujuan: 'Seluruh Kepala Satker',
+                    perihal: 'Nota Dinas Jadwal Migrasi Server SRIKANDI', sifat: 'Penting',
+                    status: 'Menunggu Verifikasi TU',
+                    template: 'Nota Dinas'
+                },
+                {
+                    id: 'SRT-105', jenis: 'Keluar', nomor: '005/SKT/XII/2026', tanggal: '2026-12-18',
+                    asal: 'Sekretariat Utama', tujuan: 'Kepala Lembaga Kearsipan',
+                    perihal: 'Surat Tugas Pendampingan Audit Arsip', sifat: 'Biasa',
+                    status: 'Terkirim',
+                    template: 'Surat Tugas'
+                }
+            ],
+            arsip: [
+                { id: 'ARS-01', kode: 'KP.01.02', judul: 'Berkas Kepegawaian Tahun 2018-2020', satker: 'Sekretariat Utama', tahun: 2020, retensi: '5 Tahun (Inaktif)', status: 'Inaktif', lokasi: 'Rak A-02 / Boks 14' },
+                { id: 'ARS-02', kode: 'KU.02.01', judul: 'Laporan Pertanggungjawaban Keuangan 2016', satker: 'Dinas Kominfo', tahun: 2016, retensi: '10 Tahun (Musnah)', status: 'Siap Musnah', lokasi: 'Rak C-05 / Boks 08' },
+                { id: 'ARS-03', kode: 'OT.01.00', judul: 'Peraturan Daerah tentang Struktur Organisasi', satker: 'Bappeda', tahun: 2015, retensi: 'Permanen', status: 'Permanen', lokasi: 'Lemari Statis S-01' },
+                { id: 'ARS-04', kode: 'PR.03.04', judul: 'Dokumen Renstra Instansi 2024-2029', satker: 'Sekretariat Utama', tahun: 2024, retensi: '5 Tahun (Aktif)', status: 'Aktif', lokasi: 'Rak Utama R-01' }
+            ],
+            peminjaman: [
+                { id: 'PJM-01', arsipId: 'ARS-01', judul: 'Berkas Kepegawaian Tahun 2018-2020', peminjam: 'Andi Kurniawan, S.T', tanggalPinjam: '2026-12-20', status: 'Menunggu Persetujuan' },
+                { id: 'PJM-02', arsipId: 'ARS-03', judul: 'Peraturan Daerah tentang Struktur Organisasi', peminjam: 'Rina Wijaya, S.Kom', tanggalPinjam: '2026-12-15', status: 'Dipinjam' }
+            ],
+            klasifikasi: [
+                { kode: 'OT', nama: 'Organisasi dan Tata Laksana', aktif: '2 Tahun', inaktif: '3 Tahun', nasib: 'Permanen' },
+                { kode: 'KP', nama: 'Kepegawaian', aktif: '5 Tahun', inaktif: '10 Tahun', nasib: 'Musnah Kecuali SK' },
+                { kode: 'KU', nama: 'Keuangan', aktif: '2 Tahun', inaktif: '8 Tahun', nasib: 'Musnah' },
+                { kode: 'PR', nama: 'Perencanaan', aktif: '3 Tahun', inaktif: '5 Tahun', nasib: 'Permanen' }
+            ],
+            logs: [
+                { waktu: '2026-12-23 10:15', user: 'Agus Pratama', role: 'Pencatat Surat', aksi: 'Registrasi surat masuk 421/KEMENPAN/XII/2026' },
+                { waktu: '2026-12-23 09:40', user: 'Dewi Lestari', role: 'TU / Sekretaris', aksi: 'Meneruskan disposisi surat 800/DISDIK/XII/2026' },
+                { waktu: '2026-12-22 16:20', user: 'Siti Aminah', role: 'Unit Kearsipan', aksi: 'Memperbarui status JRA Arsip KU.02.01 menjadi Siap Musnah' },
+                { waktu: '2026-12-22 14:05', user: 'Drs. Budi Santoso', role: 'Admin Instansi', aksi: 'Menambahkan pengaturan Klasifikasi Arsip PR' }
+            ],
+            penomoran: {
+                format: '{NO}/{KODE_SATKER}/{BULAN_ROMAWI}/{TAHUN}',
+                kodeSatker: 'DISKOMINFO',
+                counter: 142
+            }
+        };
+
+        let appData = loadData();
+        let currentUser = null;
+        let currentMenu = 'dashboard';
+        let activeChart = null;
+        let globalSearchQuery = '';
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {
+                console.warn('Gagal membaca localStorage, menggunakan data default.', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage.', e);
+            }
+        }
+
+        function resetDemoData() {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData();
+            showToast('Data simulasi berhasil direset ke awal.', 'info');
+            renderContent();
+        }
+
+        function addLog(aksi) {
+            const now = new Date();
+            const waktu = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            appData.logs.unshift({
+                waktu,
+                user: currentUser ? currentUser.name : 'Sistem',
+                role: currentUser ? ROLES[currentUser.role].short : 'Sistem',
+                aksi
+            });
+            saveData();
+        }
+
+        // =========================================================================
+        // 2. TOAST NOTIFICATION & MODAL HELPERS
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-700',
+                error: 'bg-red-600 text-white border-red-700',
+                info: 'bg-navy-900 text-white border-navy-800',
+                warning: 'bg-amber-500 text-white border-amber-600'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-x-full opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openModal(title, htmlContent, maxWidthClass = 'max-w-lg') {
+            const box = document.getElementById('modal-box');
+            box.className = `bg-white rounded-2xl shadow-2xl border border-slate-200 w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden fade-in`;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = htmlContent;
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        function showNotificationsModal() {
+            const items = appData.logs.slice(0, 6).map(l => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 mb-2">
+                    <div class="flex justify-between items-center text-[11px] text-slate-400 mb-1">
+                        <span class="font-semibold text-navy-900">${escapeHtml(l.user)} (${escapeHtml(l.role)})</span>
+                        <span>${escapeHtml(l.waktu)}</span>
+                    </div>
+                    <p class="text-xs text-slate-700">${escapeHtml(l.aksi)}</p>
+                </div>
+            `).join('');
+            openModal('Notifikasi & Aktivitas Terbaru', items || '<p class="text-xs text-slate-400 text-center py-4">Belum ada notifikasi.</p>');
+        }
+
+        // =========================================================================
+        // 3. LOGIN, DEMO ACCOUNTS, & SESSION
+        // =========================================================================
+        function renderDemoAccounts() {
+            const grid = document.getElementById('demo-accounts-grid');
+            if (!grid) return;
+            grid.innerHTML = appData.users.slice(0, 6).map(u => {
+                const role = ROLES[u.role] || ROLES.user;
+                return `
+                    <button type="button" onclick="quickLogin('${escapeHtml(u.username)}')"
+                        class="text-left bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 rounded-xl p-3.5 transition shadow-xs hover:shadow group">
+                        <div class="flex items-center gap-2.5 mb-1.5">
+                            <div class="w-8 h-8 rounded-lg ${role.color} text-white flex items-center justify-center text-xs shrink-0">
+                                <i class="fa-solid ${role.icon}"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-navy-900 truncate group-hover:text-blue-700">${escapeHtml(role.short)}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(u.username)}</div>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-500 leading-snug line-clamp-2">${escapeHtml(role.desc)}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function quickLogin(username) {
+            const user = appData.users.find(u => u.username === username);
+            if (!user) return;
+            document.getElementById('login-username').value = user.username;
+            document.getElementById('login-password').value = user.password || '123456';
+            loginSuccess(user);
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitBtn = e.submitter || this.querySelector('button[type="submit"]');
+            const uname = document.getElementById('login-username').value.trim();
+            const pwd = document.getElementById('login-password').value;
+
+            if (!uname || !pwd) {
+                showToast('NIP/Username dan kata sandi wajib diisi.', 'warning');
+                return;
+            }
+
+            setButtonLoading(submitBtn, true, 'Memverifikasi...');
+            try {
+                // Jika terhubung ke Google Sheets, validasi di sisi server (Code.gs)
+                if (isSheetsConnected()) {
+                    const res = await fetch(sheetsConfig.webAppUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'login', username: uname, password: pwd })
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    if (json.status !== 'success' || !json.user) {
+                        showToast(json.message || 'Username atau kata sandi salah.', 'error');
+                        return;
+                    }
+                    const u = json.user;
+                    const normalizedUser = {
+                        id: u.id_user || Date.now(),
+                        id_user: u.id_user || '',
+                        username: String(u.username || uname).trim(),
+                        nip: String(u.nip || u.id_user || '-'),
+                        name: u.nama_lengkap || u.username || uname,
+                        nama_lengkap: u.nama_lengkap || u.username || uname,
+                        title: u.jabatan || u.role || 'Pegawai',
+                        role: normalizeRoleKey(u.role),
+                        role_label: u.role || 'User',
+                        satker: u.satuan_kerja || 'Sekretariat Utama',
+                        satuan_kerja: u.satuan_kerja || 'Sekretariat Utama',
+                        email: u.email || '',
+                        status: u.status || 'Aktif'
+                    };
+                    loginSuccess(normalizedUser);
+                } else {
+                    // Fallback Mode Lokal / Offline
+                    const user = appData.users.find(u => (u.username === uname || u.nip === uname) && u.password === pwd);
+                    if (user) {
+                        loginSuccess(user);
+                    } else {
+                        showToast('NIP/Username atau kata sandi tidak sesuai!', 'error');
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                showToast(`Gagal menghubungi server: ${err.message}`, 'error');
+            } finally {
+                setButtonLoading(submitBtn, false);
+            }
+        });
+
+        document.getElementById('toggle-password').addEventListener('click', function() {
+            const input = document.getElementById('login-password');
+            const icon = this.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-regular fa-eye';
+            }
+        });
+
+        function loginSuccess(user) {
+            currentUser = user;
+            try { sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(user)); } catch (e) {}
+            currentMenu = 'dashboard';
+            globalSearchQuery = '';
+            document.getElementById('global-search').value = '';
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+
+            const role = ROLES[user.role];
+            document.getElementById('sidebar-role-badge').innerHTML = `<i class="fa-solid ${role.icon}"></i><span class="truncate">${role.label}</span>`;
+            document.getElementById('topbar-user-name').innerText = user.name;
+            document.getElementById('topbar-user-title').innerText = user.title;
+            const initials = user.name.split(' ').slice(0,2).map(n => n[0]).join('').toUpperCase();
+            document.getElementById('topbar-avatar').innerText = initials;
+
+            renderSidebar();
+            renderContent();
+            updateSyncIndicator();
+            appendLogAktivitas('Login Sistem', `Masuk sebagai ${role.label} (${isSheetsConnected() ? 'Sheets Live' : 'Lokal'})`, user);
+            showToast(`Selamat datang, ${user.name} (${role.short})`, 'success');
+        }
+
+        function logout() {
+            const prevUser = currentUser;
+            currentUser = null;
+            try { sessionStorage.removeItem(SESSION_USER_KEY); } catch (e) {}
+            if (prevUser) {
+                appendLogAktivitas('Logout Sistem', 'Keluar dari aplikasi SRIKANDI', prevUser);
+            }
+            if (activeChart) { activeChart.destroy(); activeChart = null; }
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            toggleSidebar(false);
+            showToast('Anda telah keluar dari sistem.', 'info');
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 4. SIDEBAR MENU DINAMIS PER ROLE
+        // =========================================================================
+        const ROLE_MENUS = {
+            admin_instansi: [
+                { id: 'dashboard', label: 'Dashboard Instansi', icon: 'fa-chart-pie' },
+                { id: 'satker', label: 'Manajemen Satuan Kerja', icon: 'fa-building' },
+                { id: 'klasifikasi', label: 'Klasifikasi & JRA', icon: 'fa-layer-group' },
+                { id: 'logs', label: 'Log Aktivitas Sistem', icon: 'fa-clock-rotate-left' }
+            ],
+            admin_satker: [
+                { id: 'dashboard', label: 'Dashboard Satker', icon: 'fa-chart-line' },
+                { id: 'pegawai', label: 'Pengguna & Jabatan', icon: 'fa-users-gear' },
+                { id: 'penomoran', label: 'Struktur & Penomoran', icon: 'fa-hashtag' }
+            ],
+            pencatat_surat: [
+                { id: 'dashboard', label: 'Dashboard Persuratan', icon: 'fa-gauge-high' },
+                { id: 'surat_masuk', label: 'Registrasi Surat Masuk', icon: 'fa-inbox' },
+                { id: 'surat_keluar', label: 'Daftar Surat Keluar', icon: 'fa-paper-plane' }
+            ],
+            unit_kearsipan: [
+                { id: 'dashboard', label: 'Dashboard Kearsipan', icon: 'fa-box-archive' },
+                { id: 'arsip_jra', label: 'Arsip Inaktif & JRA', icon: 'fa-folder-tree' },
+                { id: 'peminjaman', label: 'Peminjaman Arsip', icon: 'fa-hand-holding' }
+            ],
+            tu_sekretaris: [
+                { id: 'dashboard', label: 'Dashboard Pimpinan', icon: 'fa-user-tie' },
+                { id: 'disposisi', label: 'Disposisi Surat Masuk', icon: 'fa-share-nodes' },
+                { id: 'verifikasi_keluar', label: 'Verifikasi Naskah Keluar', icon: 'fa-file-signature' }
+            ],
+            user: [
+                { id: 'dashboard', label: 'Dashboard Saya', icon: 'fa-house-user' },
+                { id: 'kotak_masuk', label: 'Kotak Masuk & Disposisi', icon: 'fa-envelope-open-text' },
+                { id: 'buat_draft', label: 'Buat Draft Surat Keluar', icon: 'fa-pen-to-square' }
+            ]
+        };
+
+        function renderSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            const menus = ROLE_MENUS[currentUser.role] || [];
+            nav.innerHTML = menus.map(m => {
+                const active = currentMenu === m.id;
+                return `
+                    <button onclick="navigateMenu('${m.id}')"
+                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition ${active ? 'bg-blue-600 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">
+                        <i class="fa-solid ${m.icon} w-5 text-center ${active ? 'text-gold-400' : 'text-slate-400'}"></i>
+                        <span>${m.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function navigateMenu(menuId) {
+            currentMenu = menuId;
+            renderSidebar();
+            renderContent();
+            toggleSidebar(false);
+        }
+
+        function handleGlobalSearch(val) {
+            globalSearchQuery = val.toLowerCase();
+            renderContent();
+        }
+
+        // =========================================================================
+        // 5. COMPONENT HELPERS (STAT CARDS & BADGES)
+        // =========================================================================
+        function statCard(title, value, icon, colorClass, subtitle = '') {
+            return `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:shadow-md transition flex items-start justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">${title}</div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-navy-900">${value}</div>
+                        ${subtitle ? `<div class="text-[11px] text-slate-400 mt-1">${subtitle}</div>` : ''}
+                    </div>
+                    <div class="w-11 h-11 rounded-xl ${colorClass} flex items-center justify-center text-white text-lg shrink-0 shadow-sm">
+                        <i class="fa-solid ${icon}"></i>
+                    </div>
+                </div>
+            `;
+        }
+
+        function sifatBadge(sifat) {
+            const map = {
+                'Biasa': 'bg-slate-100 text-slate-700',
+                'Penting': 'bg-amber-100 text-amber-800',
+                'Rahasia': 'bg-red-100 text-red-800',
+                'Segera': 'bg-orange-100 text-orange-800'
+            };
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${map[sifat] || map.Biasa}">${sifat}</span>`;
+        }
+
+        function statusBadge(status) {
+            const map = {
+                'Aktif': 'bg-emerald-100 text-emerald-800',
+                'Terkirim': 'bg-emerald-100 text-emerald-800',
+                'Terdisposisi': 'bg-blue-100 text-blue-800',
+                'Dipinjam': 'bg-blue-100 text-blue-800',
+                'Baru': 'bg-sky-100 text-sky-800',
+                'Menunggu Disposisi': 'bg-amber-100 text-amber-800',
+                'Menunggu Verifikasi TU': 'bg-purple-100 text-purple-800',
+                'Menunggu Persetujuan': 'bg-amber-100 text-amber-800',
+                'Inaktif': 'bg-slate-200 text-slate-800',
+                'Siap Musnah': 'bg-red-100 text-red-800',
+                'Permanen': 'bg-indigo-100 text-indigo-800',
+                'Dikembalikan': 'bg-emerald-100 text-emerald-800',
+                'Draft': 'bg-slate-100 text-slate-600'
+            };
+            return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${map[status] || 'bg-slate-100 text-slate-700'}">${status}</span>`;
+        }
+
+        // =========================================================================
+        // 6. MAIN CONTENT ROUTER
+        // =========================================================================
+        function renderContent() {
+            if (activeChart) { activeChart.destroy(); activeChart = null; }
+            const main = document.getElementById('main-content');
+            const titleEl = document.getElementById('topbar-title');
+            const subEl = document.getElementById('topbar-subtitle');
+
+            const activeMenuObj = ROLE_MENUS[currentUser.role].find(m => m.id === currentMenu);
+            titleEl.innerText = activeMenuObj ? activeMenuObj.label : 'Dashboard';
+            subEl.innerText = `${ROLES[currentUser.role].label} • ${currentUser.satker}`;
+
+            let html = '';
+            const r = currentUser.role;
+
+            if (r === 'admin_instansi') {
+                if (currentMenu === 'dashboard') html = viewAdminInstansiDashboard();
+                else if (currentMenu === 'satker') html = viewSatkerTable();
+                else if (currentMenu === 'klasifikasi') html = viewKlasifikasiJRA();
+                else if (currentMenu === 'logs') html = viewSystemLogs();
+            } else if (r === 'admin_satker') {
+                if (currentMenu === 'dashboard') html = viewAdminSatkerDashboard();
+                else if (currentMenu === 'pegawai') html = viewPegawaiSatker();
+                else if (currentMenu === 'penomoran') html = viewPenomoranOtomatis();
+            } else if (r === 'pencatat_surat') {
+                if (currentMenu === 'dashboard') html = viewPencatatDashboard();
+                else if (currentMenu === 'surat_masuk') html = viewSuratList('Masuk');
+                else if (currentMenu === 'surat_keluar') html = viewSuratList('Keluar');
+            } else if (r === 'unit_kearsipan') {
+                if (currentMenu === 'dashboard') html = viewUnitKearsipanDashboard();
+                else if (currentMenu === 'arsip_jra') html = viewArsipJRA();
+                else if (currentMenu === 'peminjaman') html = viewPeminjamanArsip();
+            } else if (r === 'tu_sekretaris') {
+                if (currentMenu === 'dashboard') html = viewTUDashboard();
+                else if (currentMenu === 'disposisi') html = viewDisposisiList();
+                else if (currentMenu === 'verifikasi_keluar') html = viewVerifikasiKeluar();
+            } else if (r === 'user') {
+                if (currentMenu === 'dashboard') html = viewUserDashboard();
+                else if (currentMenu === 'kotak_masuk') html = viewUserInbox();
+                else if (currentMenu === 'buat_draft') html = viewUserDraftForm();
+            }
+
+            main.innerHTML = `<div class="fade-in space-y-6">${html}</div>`;
+
+            // Init charts if canvas exists
+            setTimeout(() => {
+                if (document.getElementById('instansiChart')) initInstansiChart();
+                if (document.getElementById('arsipChart')) initArsipChart();
+            }, 50);
+        }
+
+        // =========================================================================
+        // 7. VIEWS: ROLE 1 - ADMINISTRATOR INSTANSI
+        // =========================================================================
+        function viewAdminInstansiDashboard() {
+            const totalPegawai = appData.satkers.reduce((a,b) => a + Number(b.pegawai), 0);
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    ${statCard('Total Satuan Kerja', appData.satkers.length, 'fa-building', 'bg-navy-900', 'Semua satker aktif terintegrasi')}
+                    ${statCard('Total Pengguna', totalPegawai, 'fa-users', 'bg-blue-700', `${appData.users.length} akun demo terdaftar`)}
+                    ${statCard('Total Arsip Instansi', appData.arsip.length + 1240, 'fa-box-archive', 'bg-gold-600', 'Arsip dinamis & statis')}
+                    ${statCard('Kapasitas Penyimpanan', '68.4%', 'fa-hard-drive', 'bg-emerald-600', '684 GB dari 1 TB terpakai')}
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-bold text-navy-900">Aktivitas Persuratan & Kearsipan Bulanan</h3>
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium">Tahun 2026</span>
+                        </div>
+                        <div class="h-64 relative">
+                            <canvas id="instansiChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col">
+                        <h3 class="text-sm font-bold text-navy-900 mb-3">Log Aktivitas Terakhir</h3>
+                        <div class="space-y-3 flex-1 overflow-y-auto max-h-64 pr-1">
+                            ${appData.logs.slice(0,5).map(l => `
+                                <div class="flex gap-3 text-xs border-b border-slate-100 pb-2.5 last:border-0">
+                                    <div class="w-2 h-2 rounded-full bg-blue-600 mt-1.5 shrink-0"></div>
+                                    <div>
+                                        <p class="text-slate-700 font-medium">${l.aksi}</p>
+                                        <p class="text-[10px] text-slate-400 mt-0.5">${l.user} &bull; ${l.waktu}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                ${viewSatkerTable()}
+            `;
+        }
+
+        function initInstansiChart() {
+            const ctx = document.getElementById('instansiChart').getContext('2d');
+            activeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                    datasets: [
+                        { label: 'Surat Masuk', data: [120, 145, 132, 168, 155, 190], backgroundColor: '#0f294a', borderRadius: 6 },
+                        { label: 'Surat Keluar', data: [95, 110, 108, 140, 128, 160], backgroundColor: '#2563eb', borderRadius: 6 },
+                        { label: 'Arsip Baru', data: [60, 75, 82, 95, 88, 112], backgroundColor: '#c8a048', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                    scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+                }
+            });
+        }
+
+        function viewSatkerTable() {
+            const filtered = appData.satkers.filter(s => s.nama.toLowerCase().includes(globalSearchQuery) || s.pimpinan.toLowerCase().includes(globalSearchQuery));
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-navy-900">Daftar Satuan Kerja (Satker)</h3>
+                            <p class="text-xs text-slate-500">Manajemen struktur instansi yang terhubung ke SRIKANDI</p>
+                        </div>
+                        <button onclick="openAddSatkerModal()" class="px-4 py-2 bg-navy-900 hover:bg-blue-900 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+                            <i class="fa-solid fa-plus"></i> Tambah Satker
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold">
+                                <tr>
+                                    <th class="px-5 py-3">Kode</th>
+                                    <th class="px-5 py-3">Nama Satuan Kerja</th>
+                                    <th class="px-5 py-3">Pimpinan</th>
+                                    <th class="px-5 py-3 text-center">Pegawai</th>
+                                    <th class="px-5 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${filtered.map(s => `
+                                    <tr class="hover:bg-slate-50 transition">
+                                        <td class="px-5 py-3.5 font-mono font-semibold text-navy-900">${s.kode}</td>
+                                        <td class="px-5 py-3.5 font-semibold text-slate-800">${s.nama}</td>
+                                        <td class="px-5 py-3.5 text-slate-600">${s.pimpinan}</td>
+                                        <td class="px-5 py-3.5 text-center font-semibold">${s.pegawai}</td>
+                                        <td class="px-5 py-3.5">${statusBadge(s.status)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openAddSatkerModal() {
+            openModal('Tambah Satuan Kerja Baru', `
+                <form onsubmit="submitAddSatker(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Satker</label>
+                        <input name="kode" required placeholder="Contoh: 01.05" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Satuan Kerja</label>
+                        <input name="nama" required placeholder="Contoh: Inspektorat Daerah" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pimpinan</label>
+                        <input name="pimpinan" required placeholder="Contoh: Drs. Ahmad Fauzi" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pegawai</label>
+                        <input name="pegawai" type="number" required value="25" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-navy-900 rounded-xl">Simpan Satker</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitAddSatker(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const nama = fd.get('nama');
+            appData.satkers.push({
+                id: 'SK-' + Date.now(),
+                kode: fd.get('kode'),
+                nama,
+                pimpinan: fd.get('pimpinan'),
+                pegawai: Number(fd.get('pegawai')),
+                status: 'Aktif'
+            });
+            addLog(`Menambahkan Satuan Kerja baru: ${nama}`);
+            closeModal();
+            showToast(`Satuan Kerja "${nama}" berhasil ditambahkan!`, 'success');
+            renderContent();
+        }
+
+        function viewKlasifikasiJRA() {
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-200">
+                        <h3 class="text-sm font-bold text-navy-900">Pengaturan Klasifikasi Arsip & Jadwal Retensi Arsip (JRA)</h3>
+                        <p class="text-xs text-slate-500">Standar masa simpan aktif, inaktif, dan nasib akhir arsip</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
+                                <tr>
+                                    <th class="px-5 py-3">Kode</th>
+                                    <th class="px-5 py-3">Pokok Masalah</th>
+                                    <th class="px-5 py-3">Retensi Aktif</th>
+                                    <th class="px-5 py-3">Retensi Inaktif</th>
+                                    <th class="px-5 py-3">Nasib Akhir</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${appData.klasifikasi.map(k => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-5 py-3.5 font-mono font-bold text-blue-700">${k.kode}</td>
+                                        <td class="px-5 py-3.5 font-semibold text-slate-800">${k.nama}</td>
+                                        <td class="px-5 py-3.5">${k.aktif}</td>
+                                        <td class="px-5 py-3.5">${k.inaktif}</td>
+                                        <td class="px-5 py-3.5">${statusBadge(k.nasib.includes('Permanen') ? 'Permanen' : 'Siap Musnah')} <span class="ml-1 text-[11px] text-slate-500">${k.nasib}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function viewSystemLogs() {
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-200">
+                        <h3 class="text-sm font-bold text-navy-900">Log Aktivitas Sistem</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
+                                <tr>
+                                    <th class="px-5 py-3">Waktu</th>
+                                    <th class="px-5 py-3">Pengguna</th>
+                                    <th class="px-5 py-3">Role</th>
+                                    <th class="px-5 py-3">Aktivitas</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${appData.logs.map(l => `
+                                    <tr>
+                                        <td class="px-5 py-3 font-mono text-slate-500 whitespace-nowrap">${l.waktu}</td>
+                                        <td class="px-5 py-3 font-semibold text-slate-800">${l.user}</td>
+                                        <td class="px-5 py-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${l.role}</span></td>
+                                        <td class="px-5 py-3 text-slate-600">${l.aksi}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 8. VIEWS: ROLE 2 - ADMINISTRATOR SATUAN KERJA
+        // =========================================================================
+        function viewAdminSatkerDashboard() {
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    ${statCard('Total Unit Kerja', 6, 'fa-sitemap', 'bg-indigo-700', 'Bidang & Sub Bagian')}
+                    ${statCard('Total Pegawai Satker', appData.users.length + 58, 'fa-users', 'bg-navy-900', 'ASN & Tenaga Teknis')}
+                    ${statCard('Surat Masuk/Keluar', appData.surat.length, 'fa-envelope', 'bg-blue-600', 'Bulan Desember 2026')}
+                    ${statCard('Arsip Aktif', appData.arsip.filter(a=>a.status==='Aktif').length + 312, 'fa-folder-open', 'bg-gold-600', 'Tersimpan di unit pengolah')}
+                </div>
+                ${viewPegawaiSatker()}
+            `;
+        }
+
+        function viewPegawaiSatker() {
+            const filtered = appData.users.filter(u => u.name.toLowerCase().includes(globalSearchQuery) || u.nip.includes(globalSearchQuery));
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-navy-900">Manajemen Pengguna & Jabatan Satker</h3>
+                            <p class="text-xs text-slate-500">Daftar pegawai aktif dengan hak akses SRIKANDI</p>
+                        </div>
+                        <button onclick="openAddUserModal()" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+                            <i class="fa-solid fa-user-plus"></i> Tambah Pengguna
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
+                                <tr>
+                                    <th class="px-5 py-3">NIP</th>
+                                    <th class="px-5 py-3">Nama Lengkap</th>
+                                    <th class="px-5 py-3">Jabatan</th>
+                                    <th class="px-5 py-3">Hak Akses</th>
+                                    <th class="px-5 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${filtered.map(u => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-5 py-3.5 font-mono text-slate-600">${u.nip}</td>
+                                        <td class="px-5 py-3.5 font-semibold text-navy-900">${u.name}</td>
+                                        <td class="px-5 py-3.5 text-slate-600">${u.title}</td>
+                                        <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${ROLES[u.role].badgeClass}">${ROLES[u.role].short}</span></td>
+                                        <td class="px-5 py-3.5">${statusBadge(u.status)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openAddUserModal() {
+            openModal('Tambah Pengguna Satker', `
+                <form onsubmit="submitAddUser(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                        <input name="name" required placeholder="Contoh: Hendra Saputra, S.Kom" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">NIP</label>
+                            <input name="nip" required placeholder="199501012020121001" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                            <input name="username" required placeholder="hendra.s" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan</label>
+                        <input name="title" required placeholder="Pranata Komputer Pertama" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Role Hak Akses</label>
+                        <select name="role" class="w-full px-3 py-2 border rounded-xl text-sm">
+                            <option value="user">User (Pegawai/Pejabat)</option>
+                            <option value="tu_sekretaris">Tata Usaha / Sekretaris</option>
+                            <option value="pencatat_surat">Pencatat Surat Utama</option>
+                            <option value="unit_kearsipan">Unit Kearsipan</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-700 rounded-xl">Simpan Pegawai</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitAddUser(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const name = fd.get('name');
+            appData.users.push({
+                id: Date.now(),
+                username: fd.get('username'),
+                nip: fd.get('nip'),
+                password: '123456',
+                name,
+                title: fd.get('title'),
+                role: fd.get('role'),
+                satker: currentUser.satker,
+                status: 'Aktif'
+            });
+            addLog(`Menambahkan pegawai baru: ${name}`);
+            closeModal();
+            showToast(`Pegawai "${name}" berhasil ditambahkan.`, 'success');
+            renderContent();
+        }
+
+        function viewPenomoranOtomatis() {
+            const p = appData.penomoran;
+            const preview = p.format.replace('{NO}', String(p.counter).padStart(3,'0')).replace('{KODE_SATKER}', p.kodeSatker).replace('{BULAN_ROMAWI}', 'XII').replace('{TAHUN}', '2026');
+            return `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs max-w-2xl">
+                    <h3 class="text-sm font-bold text-navy-900 mb-1">Pengaturan Penomoran Otomatis Surat Satker</h3>
+                    <p class="text-xs text-slate-500 mb-5">Format ini diterapkan secara otomatis pada naskah dinas keluar yang terverifikasi.</p>
+                    <form onsubmit="savePenomoran(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Format Nomor Surat</label>
+                            <input name="format" value="${p.format}" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Satker</label>
+                                <input name="kodeSatker" value="${p.kodeSatker}" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Urut Berikutnya</label>
+                                <input name="counter" type="number" value="${p.counter}" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                            <div class="text-[11px] text-blue-600 font-semibold uppercase">Pratinjau Nomor Berikutnya</div>
+                            <div class="text-lg font-mono font-bold text-navy-900 mt-1">${preview}</div>
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 bg-navy-900 text-white text-xs font-semibold rounded-xl hover:bg-blue-900 transition">Simpan Pengaturan</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function savePenomoran(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            appData.penomoran = { format: fd.get('format'), kodeSatker: fd.get('kodeSatker'), counter: Number(fd.get('counter')) };
+            addLog('Memperbarui format penomoran otomatis surat satker');
+            showToast('Format penomoran berhasil disimpan!', 'success');
+            renderContent();
+        }
+
+        // =========================================================================
+        // 9. VIEWS: ROLE 3 - PENCATAT SURAT UTAMA
+        // =========================================================================
+        function viewPencatatDashboard() {
+            const baru = appData.surat.filter(s => s.jenis === 'Masuk' && s.status === 'Baru').length;
+            const menunggu = appData.surat.filter(s => s.status.includes('Menunggu')).length;
+            const terkirim = appData.surat.filter(s => s.jenis === 'Keluar' && s.status === 'Terkirim').length;
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    ${statCard('Surat Masuk Baru', baru, 'fa-inbox', 'bg-teal-700', 'Perlu diteruskan ke TU')}
+                    ${statCard('Menunggu Verifikasi', menunggu, 'fa-clock', 'bg-amber-500', 'Proses di pimpinan/TU')}
+                    ${statCard('Surat Keluar Terkirim', terkirim, 'fa-paper-plane', 'bg-emerald-600', 'Sudah bernomor resmi')}
+                    ${statCard('Ditolak / Revisi', 0, 'fa-rotate-left', 'bg-red-600', 'Tidak ada revisi aktif')}
+                </div>
+                ${viewSuratList('Masuk')}
+            `;
+        }
+
+        function viewSuratList(jenis) {
+            const list = appData.surat.filter(s => s.jenis === jenis && (s.perihal.toLowerCase().includes(globalSearchQuery) || s.nomor.toLowerCase().includes(globalSearchQuery)));
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-navy-900">Daftar Surat ${jenis} Utama</h3>
+                            <p class="text-xs text-slate-500">Registrasi, pelacakan status, dan penerusan ke Tata Usaha</p>
+                        </div>
+                        ${jenis === 'Masuk' ? `
+                            <button onclick="openRegistrasiSuratModal()" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+                                <i class="fa-solid fa-plus"></i> Registrasi Surat Masuk
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
+                                <tr>
+                                    <th class="px-5 py-3">Nomor & Tanggal</th>
+                                    <th class="px-5 py-3">${jenis === 'Masuk' ? 'Asal Surat' : 'Tujuan'}</th>
+                                    <th class="px-5 py-3">Perihal</th>
+                                    <th class="px-5 py-3">Sifat</th>
+                                    <th class="px-5 py-3">Status</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${list.map(s => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-5 py-3.5 whitespace-nowrap">
+                                            <div class="font-mono font-semibold text-navy-900">${s.nomor}</div>
+                                            <div class="text-[11px] text-slate-400">${s.tanggal}</div>
+                                        </td>
+                                        <td class="px-5 py-3.5 font-medium text-slate-700">${jenis === 'Masuk' ? s.asal : s.tujuan}</td>
+                                        <td class="px-5 py-3.5 text-slate-700 max-w-xs truncate">${s.perihal}</td>
+                                        <td class="px-5 py-3.5">${sifatBadge(s.sifat)}</td>
+                                        <td class="px-5 py-3.5">${statusBadge(s.status)}</td>
+                                        <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+                                            ${s.status === 'Baru' ? `
+                                                <button onclick="teruskanKeTU('${s.id}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-[11px] transition">Teruskan ke TU</button>
+                                            ` : ''}
+                                            <button onclick="lihatDetailSurat('${s.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold text-[11px] transition">Detail</button>
+                                        </td>
+                                    </tr>
+                                `).join('') || '<tr><td colspan="6" class="text-center py-6 text-slate-400">Tidak ada data surat.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openRegistrasiSuratModal() {
+            openModal('Registrasi Surat Masuk Baru', `
+                <form onsubmit="submitSuratMasuk(event)" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat</label>
+                            <input name="nomor" required placeholder="Contoh: 120/SETDA/XII/2026" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat</label>
+                            <input name="tanggal" type="date" required value="2026-12-23" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Asal Surat / Instansi Pengirim</label>
+                        <input name="asal" required placeholder="Contoh: Dinas Kesehatan Provinsi" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Perihal</label>
+                        <textarea name="perihal" required rows="2" placeholder="Ringkasan isi surat..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sifat Surat</label>
+                            <select name="sifat" class="w-full px-3 py-2 border rounded-xl text-sm">
+                                <option value="Biasa">Biasa</option>
+                                <option value="Penting">Penting</option>
+                                <option value="Rahasia">Rahasia</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tujuan Pimpinan/Unit</label>
+                            <input name="tujuan" required value="Sekretaris Utama" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-teal-700 rounded-xl">Simpan Registrasi</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitSuratMasuk(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const nomor = fd.get('nomor');
+            appData.surat.unshift({
+                id: 'SRT-' + Date.now(),
+                jenis: 'Masuk',
+                nomor,
+                tanggal: fd.get('tanggal'),
+                asal: fd.get('asal'),
+                tujuan: fd.get('tujuan'),
+                perihal: fd.get('perihal'),
+                sifat: fd.get('sifat'),
+                status: 'Baru',
+                disposisi: null
+            });
+            addLog(`Registrasi surat masuk baru: ${nomor}`);
+            closeModal();
+            showToast(`Surat masuk ${nomor} berhasil diregistrasi!`, 'success');
+            renderContent();
+        }
+
+        function teruskanKeTU(id) {
+            const s = appData.surat.find(x => x.id === id);
+            if (!s) return;
+            s.status = 'Menunggu Disposisi';
+            addLog(`Meneruskan surat ${s.nomor} ke Tata Usaha / Sekretaris`);
+            showToast(`Surat ${s.nomor} berhasil diteruskan ke TU/Sekretaris.`, 'success');
+            renderContent();
+        }
+
+        function lihatDetailSurat(id) {
+            const s = appData.surat.find(x => x.id === id);
+            if (!s) return;
+            openModal(`Detail Naskah Dinas`, `
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between items-center pb-2 border-b">
+                        <span class="font-mono font-bold text-navy-900">${s.nomor}</span>
+                        ${statusBadge(s.status)}
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div><span class="text-slate-400 block">Jenis</span><strong>Surat ${s.jenis}</strong></div>
+                        <div><span class="text-slate-400 block">Tanggal</span><strong>${s.tanggal}</strong></div>
+                        <div><span class="text-slate-400 block">Asal</span><strong>${s.asal}</strong></div>
+                        <div><span class="text-slate-400 block">Tujuan</span><strong>${s.tujuan}</strong></div>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-xl border text-xs">
+                        <span class="text-slate-400 block mb-1">Perihal</span>
+                        <p class="font-semibold text-slate-800">${s.perihal}</p>
+                    </div>
+                    ${s.disposisi ? `
+                        <div class="p-3 bg-blue-50 rounded-xl border border-blue-200 text-xs">
+                            <div class="font-bold text-blue-900 mb-1"><i class="fa-solid fa-share-nodes mr-1"></i> Informasi Disposisi</div>
+                            <p><strong>Kepada:</strong> ${s.disposisi.kepada}</p>
+                            <p><strong>Instruksi:</strong> ${s.disposisi.instruksi}</p>
+                            <p><strong>Sifat:</strong> ${s.disposisi.sifat}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `);
+        }
+
+        // =========================================================================
+        // 10. VIEWS: ROLE 4 - UNIT KEARSIPAN
+        // =========================================================================
+        function viewUnitKearsipanDashboard() {
+            const inaktif = appData.arsip.filter(a => a.status === 'Inaktif').length;
+            const musnah = appData.arsip.filter(a => a.status === 'Siap Musnah').length;
+            const permanen = appData.arsip.filter(a => a.status === 'Permanen').length;
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    ${statCard('Total Arsip Inaktif', inaktif + 412, 'fa-box-archive', 'bg-amber-600', 'Tersimpan di Record Center')}
+                    ${statCard('Siap Musnah', musnah + 24, 'fa-trash-can', 'bg-red-600', 'Sesuai masa JRA')}
+                    ${statCard('Siap Serah / Permanen', permanen + 86, 'fa-landmark', 'bg-indigo-700', 'Bernilai guna kesejarahan')}
+                    ${statCard('Usulan Pemusnahan', 2, 'fa-file-circle-exclamation', 'bg-navy-900', 'Menunggu verifikasi ANRI')}
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                        <h3 class="text-sm font-bold text-navy-900 mb-3">Komposisi Status Arsip</h3>
+                        <div class="h-56 relative"><canvas id="arsipChart"></canvas></div>
+                    </div>
+                    <div class="lg:col-span-2">${viewPeminjamanArsip()}</div>
+                </div>
+            `;
+        }
+
+        function initArsipChart() {
+            const ctx = document.getElementById('arsipChart').getContext('2d');
+            activeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Aktif', 'Inaktif', 'Siap Musnah', 'Permanen'],
+                    datasets: [{
+                        data: [
+                            appData.arsip.filter(a=>a.status==='Aktif').length + 10,
+                            appData.arsip.filter(a=>a.status==='Inaktif').length + 8,
+                            appData.arsip.filter(a=>a.status==='Siap Musnah').length + 3,
+                            appData.arsip.filter(a=>a.status==='Permanen').length + 5
+                        ],
+                        backgroundColor: ['#059669', '#d97706', '#dc2626', '#4338ca'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+            });
+        }
+
+        function viewArsipJRA() {
+            const filtered = appData.arsip.filter(a => a.judul.toLowerCase().includes(globalSearchQuery) || a.kode.toLowerCase().includes(globalSearchQuery));
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-navy-900">Daftar Arsip Inaktif & Statis (JRA)</h3>
+                            <p class="text-xs text-slate-500">Pengelolaan arsip berdasarkan Jadwal Retensi Arsip</p>
+                        </div>
+                        <button onclick="openAddArsipModal()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+                            <i class="fa-solid fa-plus"></i> Input Arsip Baru
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
+                                <tr>
+                                    <th class="px-5 py-3">Kode</th>
+                                    <th class="px-5 py-3">Judul / Uraian Arsip</th>
+                                    <th class="px-5 py-3">Tahun</th>
+                                    <th class="px-5 py-3">Retensi JRA</th>
+                                    <th class="px-5 py-3">Lokasi Simpan</th>
+                                    <th class="px-5 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${filtered.map(a => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-5 py-3.5 font-mono font-bold text-navy-900">${a.kode}</td>
+                                        <td class="px-5 py-3.5 font-semibold text-slate-800">${a.judul}</td>
+                                        <td class="px-5 py-3.5">${a.tahun}</td>
+                                        <td class="px-5 py-3.5 text-slate-600">${a.retensi}</td>
+                                        <td class="px-5 py-3.5 text-slate-500">${a.lokasi}</td>
+                                        <td class="px-5 py-3.5">${statusBadge(a.status)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openAddArsipModal() {
+            openModal('Input Arsip Inaktif / Statis Baru', `
+                <form onsubmit="submitAddArsip(event)" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Klasifikasi</label>
+                            <input name="kode" required placeholder="KP.02.01" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Kurun Waktu</label>
+                            <input name="tahun" type="number" required value="2021" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Judul / Uraian Arsip</label>
+                        <input name="judul" required placeholder="Contoh: Berkas Pengadaan Perangkat 2021" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Status Retensi</label>
+                            <select name="status" class="w-full px-3 py-2 border rounded-xl text-sm">
+                                <option value="Inaktif">Inaktif</option>
+                                <option value="Aktif">Aktif</option>
+                                <option value="Siap Musnah">Siap Musnah</option>
+                                <option value="Permanen">Permanen</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Rak / Boks</label>
+                            <input name="lokasi" required placeholder="Rak B-03 / Boks 05" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-amber-600 rounded-xl">Simpan Arsip</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitAddArsip(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const judul = fd.get('judul');
+            const st = fd.get('status');
+            appData.arsip.unshift({
+                id: 'ARS-' + Date.now(),
+                kode: fd.get('kode'),
+                judul,
+                satker: currentUser.satker,
+                tahun: Number(fd.get('tahun')),
+                retensi: st === 'Permanen' ? 'Permanen' : '5 Tahun (' + st + ')',
+                status: st,
+                lokasi: fd.get('lokasi')
+            });
+            addLog(`Menambahkan arsip baru: ${judul}`);
+            closeModal();
+            showToast(`Arsip "${judul}" berhasil disimpan.`, 'success');
+            renderContent();
+        }
+
+        function viewPeminjamanArsip() {
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden h-full">
+                    <div class="p-5 border-b border-slate-200">
+                        <h3 class="text-sm font-bold text-navy-900">Peminjaman & Pengembalian Arsip</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
+                                <tr>
+                                    <th class="px-4 py-3">Arsip</th>
+                                    <th class="px-4 py-3">Peminjam</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${appData.peminjaman.map(p => `
+                                    <tr>
+                                        <td class="px-4 py-3 font-semibold text-slate-800">${p.judul}</td>
+                                        <td class="px-4 py-3 text-slate-600">${p.peminjam}<div class="text-[10px] text-slate-400">${p.tanggalPinjam}</div></td>
+                                        <td class="px-4 py-3">${statusBadge(p.status)}</td>
+                                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                                            ${p.status === 'Menunggu Persetujuan' ? `<button onclick="updatePeminjaman('${p.id}','Dipinjam')" class="px-2.5 py-1 bg-blue-600 text-white rounded-lg text-[11px] font-semibold">Setujui</button>` : ''}
+                                            ${p.status === 'Dipinjam' ? `<button onclick="updatePeminjaman('${p.id}','Dikembalikan')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-[11px] font-semibold">Kembalikan</button>` : ''}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updatePeminjaman(id, newStatus) {
+            const p = appData.peminjaman.find(x => x.id === id);
+            if (!p) return;
+            p.status = newStatus;
+            addLog(`Memperbarui status peminjaman arsip "${p.judul}" menjadi ${newStatus}`);
+            showToast(`Status peminjaman diperbarui: ${newStatus}`, 'success');
+            renderContent();
+        }
+
+        // =========================================================================
+        // 11. VIEWS: ROLE 5 - TATA USAHA / SEKRETARIS
+        // =========================================================================
+        function viewTUDashboard() {
+            const perlu = appData.surat.filter(s => s.status === 'Menunggu Disposisi').length;
+            const verif = appData.surat.filter(s => s.status === 'Menunggu Verifikasi TU').length;
+            const terdis = appData.surat.filter(s => s.status === 'Terdisposisi').length;
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    ${statCard('Perlu Disposisi', perlu, 'fa-share-nodes', 'bg-purple-700', 'Menunggu arahan pimpinan')}
+                    ${statCard('Menunggu Paraf/TTD', verif, 'fa-file-signature', 'bg-amber-500', 'Naskah surat keluar')}
+                    ${statCard('Surat Terdisposisi', terdis, 'fa-check-double', 'bg-blue-600', 'Sudah diteruskan ke pegawai')}
+                    ${statCard('Agenda Hari Ini', 3, 'fa-calendar-check', 'bg-navy-900', 'Rapat & audiensi')}
+                </div>
+                ${viewDisposisiList()}
+            `;
+        }
+
+        function viewDisposisiList() {
+            const list = appData.surat.filter(s => s.jenis === 'Masuk' && (s.status === 'Menunggu Disposisi' || s.status === 'Terdisposisi'));
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-200">
+                        <h3 class="text-sm font-bold text-navy-900">Surat Masuk Menunggu Disposisi Pimpinan</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
+                                <tr>
+                                    <th class="px-5 py-3">Nomor</th>
+                                    <th class="px-5 py-3">Asal</th>
+                                    <th class="px-5 py-3">Perihal</th>
+                                    <th class="px-5 py-3">Status</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${list.map(s => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-5 py-3.5 font-mono font-semibold text-navy-900">${s.nomor}</td>
+                                        <td class="px-5 py-3.5">${s.asal}</td>
+                                        <td class="px-5 py-3.5 font-medium text-slate-700">${s.perihal}</td>
+                                        <td class="px-5 py-3.5">${statusBadge(s.status)}</td>
+                                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                            ${s.status === 'Menunggu Disposisi' ? `
+                                                <button onclick="openDisposisiModal('${s.id}')" class="px-3 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-lg font-semibold text-[11px] transition"><i class="fa-solid fa-share-nodes mr-1"></i> Disposisi</button>
+                                            ` : `
+                                                <button onclick="lihatDetailSurat('${s.id}')" class="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-[11px]">Lihat</button>
+                                            `}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openDisposisiModal(id) {
+            const s = appData.surat.find(x => x.id === id);
+            if (!s) return;
+            const userOptions = appData.users.map(u => `<option value="${u.name}">${u.name} (${u.title})</option>`).join('');
+            openModal('Form Disposisi Pimpinan', `
+                <form onsubmit="submitDisposisi(event, '${id}')" class="space-y-4">
+                    <div class="p-3 bg-slate-50 rounded-xl border text-xs">
+                        <div class="font-bold text-navy-900">${s.nomor}</div>
+                        <div class="text-slate-600">${s.perihal}</div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Diteruskan Kepada Pegawai</label>
+                        <select name="kepada" class="w-full px-3 py-2 border rounded-xl text-sm">${userOptions}</select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sifat Disposisi</label>
+                        <select name="sifat" class="w-full px-3 py-2 border rounded-xl text-sm">
+                            <option value="Segera">Segera</option>
+                            <option value="Penting">Penting</option>
+                            <option value="Biasa">Biasa</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Instruksi Disposisi</label>
+                        <textarea name="instruksi" required rows="3" placeholder="Contoh: Harap ditindaklanjuti dan siapkan bahan rapat..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-purple-700 rounded-xl">Kirim Disposisi</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitDisposisi(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const s = appData.surat.find(x => x.id === id);
+            if (!s) return;
+            s.status = 'Terdisposisi';
+            s.disposisi = {
+                kepada: fd.get('kepada'),
+                sifat: fd.get('sifat'),
+                instruksi: fd.get('instruksi'),
+                tanggal: '2026-12-23',
+                dibaca: false,
+                tindakLanjut: ''
+            };
+            addLog(`Mengirim disposisi surat ${s.nomor} kepada ${s.disposisi.kepada}`);
+            closeModal();
+            showToast(`Disposisi berhasil dikirim ke ${s.disposisi.kepada}`, 'success');
+            renderContent();
+        }
+
+        function viewVerifikasiKeluar() {
+            const list = appData.surat.filter(s => s.jenis === 'Keluar' && s.status === 'Menunggu Verifikasi TU');
+            const previewNo = generateLocalNomorSurat(false).no_surat;
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-navy-900">Verifikasi & Penomoran Naskah Surat Keluar</h3>
+                            <p class="text-xs text-slate-500">Nomor urut otomatis berikutnya: <span class="font-mono font-bold text-blue-700">${escapeHtml(previewNo)}</span></p>
+                        </div>
+                        <button onclick="openPengaturanNomorModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition self-start sm:self-auto">
+                            <i class="fa-solid fa-hashtag mr-1"></i> Atur Format Nomor
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
+                                <tr>
+                                    <th class="px-5 py-3">Pengirim</th>
+                                    <th class="px-5 py-3">Perihal</th>
+                                    <th class="px-5 py-3">Tujuan</th>
+                                    <th class="px-5 py-3">Status</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${list.map(s => `
+                                    <tr>
+                                        <td class="px-5 py-3.5 font-semibold">${escapeHtml(s.asal)}</td>
+                                        <td class="px-5 py-3.5 text-slate-700">${escapeHtml(s.perihal)}</td>
+                                        <td class="px-5 py-3.5">${escapeHtml(s.tujuan)}</td>
+                                        <td class="px-5 py-3.5">${statusBadge(s.status)}</td>
+                                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                            <button onclick="openVerifikasiNomorModal('${escapeHtml(s.id)}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-[11px] transition">
+                                                <i class="fa-solid fa-hashtag mr-1"></i> Beri Nomor & Kirim
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('') || '<tr><td colspan="5" class="text-center py-6 text-slate-400">Tidak ada naskah menunggu verifikasi.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateLocalNomorSurat(increment = false) {
+            const p = appData.penomoran || { format: '{NO}/{KODE_SATKER}/{BULAN_ROMAWI}/{TAHUN}', kodeSatker: 'DISKOMINFO', counter: 142 };
+            const now = new Date();
+            const tahun = String(now.getFullYear());
+            const romawi = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][now.getMonth()] || 'I';
+            const padded = String(p.counter).padStart(3, '0');
+            const no_surat = p.format
+                .replace('{NO}', padded)
+                .replace('{KODE_SATKER}', p.kodeSatker)
+                .replace('{BULAN_ROMAWI}', romawi)
+                .replace('{TAHUN}', tahun);
+            const no_agenda = `AGD-${tahun}-${padded}`;
+            if (increment) {
+                p.counter = Number(p.counter) + 1;
+                appData.penomoran = p;
+                saveData();
+            }
+            return { no_surat, no_agenda };
+        }
+
+        function openPengaturanNomorModal() {
+            const p = appData.penomoran;
+            openModal('Pengaturan Format Nomor Surat Keluar', `
+                <form onsubmit="savePenomoran(event); closeModal();" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Format Nomor Surat</label>
+                        <input name="format" value="${escapeHtml(p.format)}" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                        <p class="text-[10px] text-slate-400 mt-1">Variabel: <code>{NO}</code>, <code>{KODE_SATKER}</code>, <code>{BULAN_ROMAWI}</code>, <code>{TAHUN}</code></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Satker</label>
+                            <input name="kodeSatker" value="${escapeHtml(p.kodeSatker)}" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Urut Berikutnya</label>
+                            <input name="counter" type="number" value="${p.counter}" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-navy-900 rounded-xl">Simpan Format</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function openVerifikasiNomorModal(id) {
+            const s = appData.surat.find(x => x.id === id);
+            if (!s) return;
+            const auto = generateLocalNomorSurat(false);
+            openModal('Penomoran & Verifikasi Surat Keluar', `
+                <form onsubmit="submitVerifikasiNomor(event, '${escapeHtml(id)}')" class="space-y-4">
+                    <div class="p-3 bg-slate-50 rounded-xl border text-xs">
+                        <div class="font-bold text-navy-900">${escapeHtml(s.perihal)}</div>
+                        <div class="text-slate-500 mt-0.5">Pengirim: ${escapeHtml(s.asal)} &bull; Tujuan: ${escapeHtml(s.tujuan)}</div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat Resmi (Otomatis / Dapat Diedit)</label>
+                        <input name="no_surat" required value="${escapeHtml(auto.no_surat)}" class="w-full px-3 py-2 border rounded-xl text-sm font-mono font-bold text-navy-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Agenda</label>
+                        <input name="no_agenda" required value="${escapeHtml(auto.no_agenda)}" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl flex items-center gap-1.5">
+                            <i class="fa-solid fa-check"></i> Verifikasi & Kirim
+                        </button>
+                    </div>
+                </form>
+            `);
+        }
+
+        async function submitVerifikasiNomor(e, id) {
+            e.preventDefault();
+            const submitBtn = e.submitter || e.target.querySelector('button[type="submit"]');
+            const fd = new FormData(e.target);
+            const s = appData.surat.find(x => x.id === id);
+            if (!s) return;
+
+            const noSurat = String(fd.get('no_surat') || '').trim();
+            const noAgenda = String(fd.get('no_agenda') || '').trim();
+            setButtonLoading(submitBtn, true, 'Menyimpan...');
+
+            try {
+                s.nomor = noSurat;
+                s.no_surat = noSurat;
+                s.no_agenda = noAgenda;
+                s.status = 'Terkirim';
+                generateLocalNomorSurat(true); // Naikkan counter lokal
+
+                if (isSheetsConnected()) {
+                    await sheetsMutation('update', 'SuratKeluar', {
+                        no_surat: noSurat,
+                        no_agenda: noAgenda,
+                        status: 'Terkirim'
+                    }, 'id_surat', id);
+                    await appendLogAktivitas('Penomoran & Verifikasi Surat Keluar', `Memberi nomor ${noSurat} pada naskah: ${s.perihal}`);
+                } else {
+                    addLog(`Memberi nomor ${noSurat} dan mengirim naskah keluar: ${s.perihal}`);
+                }
+
+                closeModal();
+                showToast(`Surat keluar bernomor ${noSurat} berhasil diverifikasi & dikirim!`, 'success');
+                renderContent();
+            } catch (err) {
+                console.error(err);
+                showToast(`Tersimpan lokal, gagal sinkron ke Sheets: ${err.message}`, 'warning');
+                closeModal();
+                renderContent();
+            } finally {
+                setButtonLoading(submitBtn, false);
+            }
+        }
+
+        function setujuiSuratKeluar(id) {
+            openVerifikasiNomorModal(id);
+        }
+
+        // =========================================================================
+        // 12. VIEWS: ROLE 6 - USER (PEGAWAI / PEJABAT)
+        // =========================================================================
+        function viewUserDashboard() {
+            const inbox = appData.surat.filter(s => s.disposisi && s.disposisi.kepada.includes('Andi'));
+            const unread = inbox.filter(s => !s.disposisi.dibaca).length;
+            const drafts = appData.surat.filter(s => s.jenis === 'Keluar' && s.status === 'Draft').length;
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    ${statCard('Surat Masuk Pribadi', inbox.length, 'fa-envelope', 'bg-navy-900', 'Total ditujukan ke Anda')}
+                    ${statCard('Disposisi Belum Dibaca', unread, 'fa-envelope-open-text', 'bg-red-600', 'Segera tindak lanjuti')}
+                    ${statCard('Draft Surat Keluar', drafts, 'fa-file-pen', 'bg-blue-600', 'Belum dikirim ke TU')}
+                    ${statCard('Arsip Pribadi', 14, 'fa-folder', 'bg-gold-600', 'Dokumen pekerjaan')}
+                </div>
+                ${viewUserInbox()}
+            `;
+        }
+
+        function viewUserInbox() {
+            const list = appData.surat.filter(s => s.disposisi !== null);
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-200">
+                        <h3 class="text-sm font-bold text-navy-900">Kotak Masuk & Disposisi Saya</h3>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        ${list.map(s => `
+                            <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50 transition ${!s.disposisi.dibaca ? 'bg-blue-50/40' : ''}">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-1">
+                                        ${!s.disposisi.dibaca ? '<span class="px-2 py-0.5 bg-red-100 text-red-700 text-[10px] font-bold rounded-full">Baru</span>' : '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded-full">Dibaca</span>'}
+                                        <span class="font-mono text-xs font-bold text-navy-900">${s.nomor}</span>
+                                        ${sifatBadge(s.disposisi.sifat)}
+                                    </div>
+                                    <div class="text-sm font-semibold text-slate-800">${s.perihal}</div>
+                                    <div class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-comment-dots text-blue-600 mr-1"></i> Instruksi: "${s.disposisi.instruksi}"</div>
+                                    ${s.disposisi.tindakLanjut ? `<div class="text-[11px] text-emerald-700 font-semibold mt-1"><i class="fa-solid fa-check mr-1"></i> Tindak lanjut: ${s.disposisi.tindakLanjut}</div>` : ''}
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    ${!s.disposisi.dibaca ? `<button onclick="tandaiDibaca('${s.id}')" class="px-3 py-1.5 bg-navy-900 text-white rounded-lg text-xs font-semibold">Tandai Dibaca</button>` : ''}
+                                    <button onclick="openTindakLanjutModal('${s.id}')" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold">Tindak Lanjut</button>
+                                </div>
+                            </div>
+                        `).join('') || '<div class="p-6 text-center text-xs text-slate-400">Belum ada disposisi masuk.</div>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function tandaiDibaca(id) {
+            const s = appData.surat.find(x => x.id === id);
+            if (!s || !s.disposisi) return;
+            s.disposisi.dibaca = true;
+            saveData();
+            showToast('Disposisi ditandai sudah dibaca.', 'success');
+            renderContent();
+        }
+
+        function openTindakLanjutModal(id) {
+            openModal('Laporan Tindak Lanjut Disposisi', `
+                <form onsubmit="submitTindakLanjut(event, '${id}')" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tindak Lanjut</label>
+                        <textarea name="catatan" required rows="3" placeholder="Tuliskan hasil tindak lanjut atau laporan..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-xl">Kirim Laporan</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitTindakLanjut(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const s = appData.surat.find(x => x.id === id);
+            if (!s || !s.disposisi) return;
+            s.disposisi.dibaca = true;
+            s.disposisi.tindakLanjut = fd.get('catatan');
+            addLog(`Menindaklanjuti disposisi surat ${s.nomor}`);
+            closeModal();
+            showToast('Tindak lanjut berhasil disimpan!', 'success');
+            renderContent();
+        }
+
+        function viewUserDraftForm() {
+            const templateOptions = Object.keys(DRAFT_TEMPLATES)
+                .map(name => `<option value="${name}">${name}</option>`)
+                .join('');
+
+            return `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs max-w-4xl">
+                    <h3 class="text-sm font-bold text-navy-900 mb-1">Buat Draft Naskah Surat Keluar</h3>
+                    <p class="text-xs text-slate-500 mb-5">Pilih template naskah satuan pendidikan dan atur format paragraf, font, serta ukuran teks secara langsung pada editor.</p>
+                    <form onsubmit="submitDraftSurat(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Template Naskah</label>
+                                <select id="draft-template-select" name="template" onchange="applyDraftTemplate(this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    ${templateOptions}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Sifat Naskah</label>
+                                <select name="sifat" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="Biasa">Biasa</option>
+                                    <option value="Penting">Penting</option>
+                                    <option value="Rahasia">Rahasia</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tujuan Surat</label>
+                            <input id="draft-tujuan" name="tujuan" required placeholder="Contoh: Kepala Dinas Pendidikan / Orang Tua Wali Murid" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Perihal</label>
+                            <input id="draft-perihal" name="perihal" required placeholder="Contoh: Undangan Rapat Komite Sekolah" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-700">Isi Ringkas Naskah</label>
+                                <button type="button" onclick="applyDraftTemplate(document.getElementById('draft-template-select').value, true)" class="text-[11px] font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1 self-start sm:self-auto">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Muat Ulang Contoh Template
+                                </button>
+                            </div>
+
+                            <!-- Toolbar Rich Text Editor -->
+                            <div class="flex flex-wrap items-center gap-1 p-2 bg-slate-50 border border-slate-300 rounded-t-xl border-b-0">
+                                <select onchange="execEditorCmd('fontName', this.value)" title="Jenis Font" class="px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option value="Times New Roman">Times New Roman</option>
+                                    <option value="Arial">Arial</option>
+                                    <option value="Inter">Inter</option>
+                                    <option value="Georgia">Georgia</option>
+                                    <option value="Tahoma">Tahoma</option>
+                                    <option value="Calibri">Calibri</option>
+                                    <option value="Courier New">Courier New</option>
+                                </select>
+                                <select onchange="execEditorCmd('fontSize', this.value)" title="Ukuran Font" class="px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option value="2">Kecil (10pt)</option>
+                                    <option value="3" selected>Normal (12pt)</option>
+                                    <option value="4">Sedang (14pt)</option>
+                                    <option value="5">Besar (18pt)</option>
+                                </select>
+                                <select onchange="setEditorLineHeight(this.value)" title="Spasi Paragraf" class="px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option value="1.15">Spasi 1.15</option>
+                                    <option value="1.5" selected>Spasi 1.5</option>
+                                    <option value="2">Spasi 2.0</option>
+                                </select>
+
+                                <span class="w-px h-5 bg-slate-300 mx-0.5"></span>
+
+                                <button type="button" onclick="execEditorCmd('bold')" title="Tebal (Bold)" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-bold"></i></button>
+                                <button type="button" onclick="execEditorCmd('italic')" title="Miring (Italic)" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-italic"></i></button>
+                                <button type="button" onclick="execEditorCmd('underline')" title="Garis Bawah (Underline)" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-underline"></i></button>
+                                <button type="button" onclick="execEditorCmd('strikeThrough')" title="Coret (Strikethrough)" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-strikethrough"></i></button>
+                                <label title="Warna Teks" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center cursor-pointer relative">
+                                    <i class="fa-solid fa-palette"></i>
+                                    <input type="color" onchange="execEditorCmd('foreColor', this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                                </label>
+
+                                <span class="w-px h-5 bg-slate-300 mx-0.5"></span>
+
+                                <button type="button" onclick="execEditorCmd('justifyLeft')" title="Rata Kiri" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-align-left"></i></button>
+                                <button type="button" onclick="execEditorCmd('justifyCenter')" title="Rata Tengah" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-align-center"></i></button>
+                                <button type="button" onclick="execEditorCmd('justifyRight')" title="Rata Kanan" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-align-right"></i></button>
+                                <button type="button" onclick="execEditorCmd('justifyFull')" title="Rata Kiri-Kanan (Justify)" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-align-justify"></i></button>
+
+                                <span class="w-px h-5 bg-slate-300 mx-0.5"></span>
+
+                                <button type="button" onclick="execEditorCmd('insertUnorderedList')" title="Daftar Poin" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-list-ul"></i></button>
+                                <button type="button" onclick="execEditorCmd('insertOrderedList')" title="Daftar Bernomor" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-list-ol"></i></button>
+                                <button type="button" onclick="execEditorCmd('outdent')" title="Kurangi Indentasi" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-outdent"></i></button>
+                                <button type="button" onclick="execEditorCmd('indent')" title="Tambah Indentasi" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-indent"></i></button>
+
+                                <span class="w-px h-5 bg-slate-300 mx-0.5"></span>
+
+                                <button type="button" onclick="execEditorCmd('undo')" title="Undo" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-rotate-left"></i></button>
+                                <button type="button" onclick="execEditorCmd('redo')" title="Redo" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center"><i class="fa-solid fa-rotate-right"></i></button>
+                                <button type="button" onclick="execEditorCmd('removeFormat')" title="Hapus Format" class="w-7 h-7 rounded-lg hover:bg-red-100 text-red-600 text-xs flex items-center justify-center"><i class="fa-solid fa-eraser"></i></button>
+                            </div>
+
+                            <!-- Area Editor ContentEditable -->
+                            <div id="draft-editor" contenteditable="true"
+                                class="w-full min-h-[260px] p-4 bg-white border border-slate-300 rounded-b-xl text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500 overflow-y-auto"
+                                style="font-family: 'Times New Roman', serif; line-height: 1.5;">
+                                ${DRAFT_TEMPLATES['Surat Undangan'].isi}
+                            </div>
+                            <input type="hidden" id="draft-isi-hidden" name="isi">
+                        </div>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button type="submit" name="action" value="draft" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-xl transition">Simpan sebagai Draft</button>
+                            <button type="submit" name="action" value="kirim" class="px-5 py-2.5 bg-navy-900 hover:bg-blue-900 text-white text-xs font-semibold rounded-xl transition flex items-center gap-2"><i class="fa-solid fa-paper-plane"></i> Kirim ke TU / Sekretaris</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        const DRAFT_TEMPLATES = {
+            'Surat Undangan': {
+                tujuan: 'Bapak/Ibu Orang Tua/Wali Murid',
+                perihal: 'Undangan Kegiatan Satuan Pendidikan',
+                isi: `<p style="text-align: justify;">Dengan hormat,</p><p style="text-align: justify;">Sehubungan dengan akan dilaksanakannya kegiatan satuan pendidikan, bersama ini kami mengharapkan kehadiran Bapak/Ibu pada:</p><p style="margin-left: 24px;">Hari/Tanggal : [Hari, DD Bulan YYYY]<br>Waktu        : [08.00 WIB s.d. Selesai]<br>Tempat       : [Aula / Ruang Pertemuan Sekolah]<br>Acara        : [Nama Kegiatan]</p><p style="text-align: justify;">Demikian surat undangan ini kami sampaikan. Atas perhatian dan kehadirannya kami ucapkan terima kasih.</p>`
+            },
+            'Surat Undangan Rapat': {
+                tujuan: 'Seluruh Dewan Guru dan Tenaga Kependidikan',
+                perihal: 'Undangan Rapat Dinas / Evaluasi Pembelajaran',
+                isi: `<p style="text-align: justify;">Dengan hormat,</p><p style="text-align: justify;">Dalam rangka meningkatkan mutu layanan pendidikan serta koordinasi program kerja semester ini, dimohon kehadiran Bapak/Ibu pada rapat yang akan dilaksanakan pada:</p><p style="margin-left: 24px;">Hari/Tanggal : [Hari, DD Bulan YYYY]<br>Waktu        : [09.00 WIB s.d. Selesai]<br>Tempat       : [Ruang Guru / Ruang Rapat]<br>Agenda       : [Evaluasi KBM &amp; Persiapan Ujian]</p><p style="text-align: justify;">Mengingat pentingnya acara tersebut, dimohon hadir tepat waktu. Atas perhatiannya diucapkan terima kasih.</p>`
+            },
+            'Surat Tugas': {
+                tujuan: 'Guru / Tenaga Kependidikan yang Ditugaskan',
+                perihal: 'Surat Tugas Mengikuti Kegiatan Kedinasan',
+                isi: `<p style="text-align: center;"><b><u>SURAT TUGAS</u></b></p><p style="text-align: justify;">Yang bertanda tangan di bawah ini Kepala Satuan Pendidikan menugaskan kepada:</p><p style="margin-left: 24px;">Nama         : [Nama Lengkap &amp; Gelar]<br>NIP          : [NIP / NUPTK]<br>Pangkat/Gol  : [Pangkat / Golongan]<br>Jabatan      : [Guru / Staf TU]</p><p style="text-align: justify;">Untuk melaksanakan tugas mengikuti [Nama Kegiatan / Bimtek / Workshop] pada tanggal [Tanggal] di [Tempat]. Setelah selesai melaksanakan tugas harap menyampaikan laporan tertulis kepada pimpinan.</p>`
+            },
+            'Surat Keterangan': {
+                tujuan: 'Yang Berkepentingan',
+                perihal: 'Surat Keterangan Aktif Belajar / Melaksanakan Tugas',
+                isi: `<p style="text-align: center;"><b><u>SURAT KETERANGAN</u></b></p><p style="text-align: justify;">Yang bertanda tangan di bawah ini Kepala Satuan Pendidikan menerangkan bahwa:</p><p style="margin-left: 24px;">Nama         : [Nama Lengkap]<br>NIP/NISN     : [NIP / NISN]<br>Jabatan/Kelas: [Jabatan / Kelas]<br>Unit Kerja   : [Nama Sekolah]</p><p style="text-align: justify;">Adalah benar yang bersangkutan aktif [belajar / melaksanakan tugas] pada satuan pendidikan kami terhitung sejak [Tanggal]. Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>`
+            },
+            'Nota Dinas': {
+                tujuan: 'Kepala Satuan Pendidikan / Wakil Kepala Sekolah',
+                perihal: 'Penyampaian Laporan / Usulan Kegiatan',
+                isi: `<p style="text-align: center;"><b><u>NOTA DINAS</u></b></p><p style="text-align: justify;">Kepada Yth. : [Penerima]<br>Dari        : [Pengirim]<br>Perihal     : [Perihal Nota Dinas]</p><hr><p style="text-align: justify;">Dengan hormat, bersama ini kami sampaikan [uraian singkat laporan/usulan kegiatan] untuk mendapatkan arahan dan tindak lanjut lebih lanjut. Atas perhatiannya diucapkan terima kasih.</p>`
+            },
+            'Surat Edaran': {
+                tujuan: 'Seluruh Guru, Staf, dan Wali Murid',
+                perihal: 'Pemberitahuan Kegiatan / Libur Sekolah',
+                isi: `<p style="text-align: center;"><b><u>SURAT EDARAN</u></b></p><p style="text-align: justify;">Menindaklanjuti kalender pendidikan tahun ajaran berjalan, dengan ini diberitahukan kepada seluruh warga sekolah bahwa:</p><ol><li>[Poin pemberitahuan pertama]</li><li>[Poin pemberitahuan kedua]</li></ol><p style="text-align: justify;">Demikian edaran ini disampaikan untuk diketahui dan dilaksanakan dengan penuh tanggung jawab.</p>`
+            },
+            'Surat Pengantar': {
+                tujuan: 'Kepala Dinas Pendidikan',
+                perihal: 'Pengantar Pengiriman Berkas / Laporan',
+                isi: `<p style="text-align: justify;">Dengan hormat, bersama ini kami kirimkan berkas/dokumen sebagai berikut:</p><p style="margin-left: 24px;">1. [Nama Berkas] &mdash; [Jumlah] rangkap<br>2. [Keterangan tambahan]</p><p style="text-align: justify;">Untuk diterima dan dipergunakan sebagaimana mestinya. Atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>`
+            },
+            'Surat Rekomendasi': {
+                tujuan: 'Panitia / Instansi Tujuan',
+                perihal: 'Surat Rekomendasi Peserta Didik / Pendidik',
+                isi: `<p style="text-align: center;"><b><u>SURAT REKOMENDASI</u></b></p><p style="text-align: justify;">Yang bertanda tangan di bawah ini memberikan rekomendasi kepada:</p><p style="margin-left: 24px;">Nama         : [Nama Lengkap]<br>NIP/NISN     : [NIP / NISN]<br>Keterangan   : [Kelas / Jabatan]</p><p style="text-align: justify;">Untuk mengikuti [Nama Program / Beasiswa / Seleksi]. Yang bersangkutan memiliki dedikasi, prestasi, dan perilaku yang baik selama berada di satuan pendidikan kami.</p>`
+            },
+            'Surat Peringatan / SP': {
+                tujuan: 'Yang Bersangkutan / Orang Tua Wali',
+                perihal: 'Surat Peringatan / Pembinaan',
+                isi: `<p style="text-align: justify;">Dengan hormat,</p><p style="text-align: justify;">Berdasarkan catatan evaluasi kedisiplinan dan tata tertib satuan pendidikan, dengan ini kami menyampaikan surat peringatan/pembinaan kepada [Nama] terkait [uraian pelanggaran/ketidakhadiran].</p><p style="text-align: justify;">Diharapkan yang bersangkutan dapat segera memperbaiki perilaku/kehadiran dan memenuhi panggilan pembinaan pada [Hari, Tanggal, Waktu].</p>`
+            },
+            'Surat Izin / Dispensasi': {
+                tujuan: 'Guru Mata Pelajaran / Pihak Terkait',
+                perihal: 'Surat Izin / Dispensasi Kegiatan',
+                isi: `<p style="text-align: justify;">Dengan hormat,</p><p style="text-align: justify;">Sehubungan dengan keikutsertaan dalam kegiatan [Nama Kegiatan/Lomba] yang diselenggarakan oleh [Penyelenggara], bersama ini kami memohon izin/dispensasi bagi:</p><p style="margin-left: 24px;">Nama         : [Nama Lengkap]<br>Kelas/Jabatan: [Kelas / Jabatan]<br>Tanggal Izin : [Tanggal]</p><p style="text-align: justify;">Atas perhatian dan izin yang diberikan kami ucapkan terima kasih.</p>`
+            }
+        };
+
+        function execEditorCmd(command, value = null) {
+            const editor = document.getElementById('draft-editor');
+            if (!editor) return;
+            editor.focus();
+            document.execCommand(command, false, value);
+        }
+
+        function setEditorLineHeight(value) {
+            const editor = document.getElementById('draft-editor');
+            if (!editor) return;
+            editor.style.lineHeight = value;
+        }
+
+        function applyDraftTemplate(templateName, force = false) {
+            const tpl = DRAFT_TEMPLATES[templateName];
+            if (!tpl) return;
+            const editor = document.getElementById('draft-editor');
+            const tujuanInput = document.getElementById('draft-tujuan');
+            const perihalInput = document.getElementById('draft-perihal');
+            if (editor) editor.innerHTML = tpl.isi;
+            if (tujuanInput && (force || !tujuanInput.value)) tujuanInput.value = tpl.tujuan;
+            if (perihalInput && (force || !perihalInput.value)) perihalInput.value = tpl.perihal;
+        }
+
+        async function submitDraftSurat(e) {
+            e.preventDefault();
+            const submitBtn = e.submitter || null;
+            const editor = document.getElementById('draft-editor');
+            const hiddenIsi = document.getElementById('draft-isi-hidden');
+            if (editor && hiddenIsi) {
+                hiddenIsi.value = editor.innerHTML;
+            }
+            const fd = new FormData(e.target);
+            const isSend = submitBtn && submitBtn.value === 'kirim';
+            const perihal = String(fd.get('perihal') || '').trim();
+            const isiHtml = fd.get('isi') || '';
+            const idSurat = 'SKL-' + Date.now();
+            const tanggalHariIni = formatNowTimestamp().slice(0, 10);
+            const statusSurat = isSend ? 'Menunggu Verifikasi TU' : 'Draft';
+            const nomorSurat = isSend ? 'Menunggu Penomoran' : 'DRAFT';
+            const templateName = fd.get('template');
+            const sifatSurat = fd.get('sifat');
+            const tujuanSurat = String(fd.get('tujuan') || '').trim();
+
+            setButtonLoading(submitBtn, true, isSend ? 'Mengirim...' : 'Menyimpan...');
+            const newDraft = {
+                id: idSurat,
+                id_surat: idSurat,
+                jenis: 'Keluar',
+                no_agenda: '',
+                nomor: nomorSurat,
+                no_surat: nomorSurat,
+                tanggal: tanggalHariIni,
+                tanggal_surat: tanggalHariIni,
+                asal: currentUser.name,
+                satuan_kerja_pengirim: currentUser.satker || currentUser.name,
+                tujuan: tujuanSurat,
+                perihal,
+                isi: isiHtml,
+                sifat: sifatSurat,
+                sifat_surat: sifatSurat,
+                template: templateName,
+                status: statusSurat,
+                file_url: '',
+                created_by: currentUser.username
+            };
+
+            appData.surat.unshift(newDraft);
+            saveData();
+
+            try {
+                // Kirim real-time ke tab SuratKeluar di Google Sheets
+                if (isSheetsConnected()) {
+                    await sheetsMutation('add', 'SuratKeluar', {
+                        id_surat: idSurat,
+                        no_agenda: '',
+                        no_surat: nomorSurat,
+                        tanggal_surat: tanggalHariIni,
+                        tujuan: tujuanSurat,
+                        perihal,
+                        sifat_surat: sifatSurat,
+                        satuan_kerja_pengirim: currentUser.satker || currentUser.name,
+                        status: statusSurat,
+                        file_url: '',
+                        created_by: currentUser.username,
+                        template: templateName,
+                        isi: isiHtml
+                    });
+                    await appendLogAktivitas(
+                        isSend ? 'Kirim Draft Surat Keluar' : 'Simpan Draft Surat Keluar',
+                        `${isSend ? 'Mengirim' : 'Menyimpan'} "${escapeHtml(perihal)}" (${templateName})`
+                    );
+                    showToast(
+                        isSend
+                            ? 'Draft berhasil terkirim real-time ke TU/Sekretaris & Google Sheets!'
+                            : 'Draft berhasil tersimpan real-time di Google Sheets.',
+                        'success'
+                    );
+                } else {
+                    addLog(isSend ? `Mengirim draft surat keluar "${perihal}" ke TU` : `Menyimpan draft surat keluar "${perihal}"`);
+                    showToast(
+                        isSend
+                            ? 'Draft terkirim ke TU (Mode Lokal - atur Web App URL untuk real-time).'
+                            : 'Draft disimpan secara lokal.',
+                        'success'
+                    );
+                }
+                navigateMenu('dashboard');
+            } catch (err) {
+                console.error(err);
+                showToast(`Tersimpan lokal, gagal sinkron ke Sheets: ${err.message}`, 'warning');
+                navigateMenu('dashboard');
+            } finally {
+                setButtonLoading(submitBtn, false);
+            }
+        }
+
+        // INIT ON LOAD
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDemoAccounts();
+            updateSyncIndicator();
+            setupAutoSync();
+            // Pulihkan sesi login jika tab direfresh
+            try {
+                const savedSession = sessionStorage.getItem(SESSION_USER_KEY);
+                if (savedSession) {
+                    const parsedUser = JSON.parse(savedSession);
+                    if (parsedUser && parsedUser.username && ROLES[parsedUser.role]) {
+                        loginSuccess(parsedUser);
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memulihkan sesi:', e);
+            }
+            if (isSheetsConnected()) {
+                syncFromSheets(false);
+            }
+        });
+    </script>
+</body>
+</html>
