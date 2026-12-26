@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Surat | UPTD SPNF SKB Kabupaten Mempawah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen p-4">
+  <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow p-6 space-y-4">
+    <div class="flex justify-between items-center border-b pb-3">
+      <div><h1 class="text-lg font-bold text-blue-900">Verifikasi Keaslian Surat</h1><p class="text-xs text-slate-500">UPTD SPNF SKB Kabupaten Mempawah</p></div>
+      <a href="index.html" class="text-xs bg-blue-900 text-white px-3 py-1.5 rounded-lg">Kembali</a>
+    </div>
+    <div class="flex gap-2">
+      <input type="text" id="q" placeholder="ID atau Nomor Surat..." class="flex-1 border rounded-lg px-3 py-2 text-sm" />
+      <button onclick="cek()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Cek</button>
+      <button onclick="scan()" class="bg-blue-900 text-white px-4 py-2 rounded-lg text-sm font-semibold">Scan QR</button>
+    </div>
+    <video id="v" class="w-full rounded-xl hidden" playsinline></video>
+    <canvas id="c" class="hidden"></canvas>
+    <div id="out" class="hidden p-4 rounded-xl border bg-slate-50 text-sm space-y-1"></div>
+  </div>
+  <script>
+    const API_KEY = "skb_mempawah_gas_url";
+    async function cek(override) {
+      const url = localStorage.getItem(API_KEY) || prompt("Masukkan URL Web App Apps Script (/exec):");
+      if (!url) return;
+      localStorage.setItem(API_KEY, url.trim());
+      const query = (override || document.getElementById("q").value || "").trim();
+      const j = await (await fetch(`${url}?action=verify&query=${encodeURIComponent(query)}`)).json();
+      const out = document.getElementById("out");
+      out.classList.remove("hidden");
+      if (j.status !== "success") { out.innerHTML = "<b class='text-red-700'>Surat tidak ditemukan / tidak valid.</b>"; return; }
+      const s = j.surat;
+      out.innerHTML = `<b class="text-emerald-700">Status: ${s.statusVerifikasi}</b><br>Nomor: ${s.noSurat}<br>Jenis: ${s.jenis} (${s.tglSurat})<br>Tujuan: ${s.tujuan}<br>Perihal: ${s.perihal}<br>Penandatangan: ${s.penandatangan}`;
+    }
+    async function scan() {
+      const v = document.getElementById("v"), c = document.getElementById("c");
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      v.srcObject = stream; await v.play(); v.classList.remove("hidden");
+      const ctx = c.getContext("2d");
+      const tick = () => {
+        if (v.readyState === v.HAVE_ENOUGH_DATA) {
+          c.width = v.videoWidth; c.height = v.videoHeight; ctx.drawImage(v, 0, 0);
+          const code = jsQR(ctx.getImageData(0,0,c.width,c.height).data, c.width, c.height);
+          if (code?.data) {
+            stream.getTracks().forEach(t=>t.stop()); v.classList.add("hidden");
+            const token = code.data.includes("token=") ? new URL(code.data).searchParams.get("token") : code.data;
+            document.getElementById("q").value = token; cek(token); return;
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+    const tk = new URLSearchParams(location.search).get("token");
+    if (tk) { document.getElementById("q").value = tk; cek(tk); }
+  </script>
+</body>
+</html>
