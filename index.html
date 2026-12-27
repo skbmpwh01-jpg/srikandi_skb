@@ -28,22 +28,29 @@
     .colon-sep { text-align: center; font-weight: 600; user-select: none; }
     .colon-val { min-height: 1.2em; word-break: break-word; }
 
+    .ruler-track {
+      position: relative; height: 22px;
+      background: repeating-linear-gradient(to right, #cbd5e1 0, #cbd5e1 1px, transparent 1px, transparent 10px);
+      background-color: #f8fafc; border-bottom: 1px solid #94a3b8;
+    }
+    .ruler-track input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: ew-resize; }
+    .ruler-track input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 0; height: 0;
+      border-left: 6px solid transparent; border-right: 6px solid transparent;
+      border-top: 10px solid #1e3a8a; margin-top: -12px;
+    }
+
     .btn-verify-glow {
       background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #0284c7 100%);
       box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.55);
       transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
     }
-    .btn-verify-glow:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.06);
-      box-shadow: 0 12px 24px -6px rgba(2, 132, 199, 0.6);
-    }
+    .btn-verify-glow:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 12px 24px -6px rgba(2, 132, 199, 0.6); }
 
     @media print {
       .colon-row { display: grid !important; grid-template-columns: var(--colon-col-width) 16px 1fr !important; align-items: baseline !important; }
       body * { visibility: hidden; }
-      body:not(.printing-disposisi):not(.printing-rekap) #printArea,
-      body:not(.printing-disposisi):not(.printing-rekap) #printArea * { visibility: visible; }
+      body:not(.printing-disposisi):not(.printing-rekap) #printArea, body:not(.printing-disposisi):not(.printing-rekap) #printArea * { visibility: visible; }
       body:not(.printing-disposisi):not(.printing-rekap) #printArea { position: absolute; left: 0; top: 0; margin: 0 !important; box-shadow: none !important; }
       body.printing-disposisi #dispPrintArea, body.printing-disposisi #dispPrintArea * { visibility: visible; }
       body.printing-disposisi #dispPrintArea { position: absolute; left: 0; top: 0; margin: 0 !important; box-shadow: none !important; border: none !important; }
@@ -79,15 +86,11 @@
         <h1 class="text-2xl font-bold tracking-wide">E-SURAT</h1>
         <p class="text-blue-200 font-medium text-sm mt-1">UPTD SPNF SKB Kabupaten Mempawah</p>
 
-        <!-- Tombol Verifikasi Keaslian Surat di Halaman Login -->
         <button type="button" onclick="openPublicVerifyModal()" class="btn-verify-glow mt-7 w-full max-w-xs text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2.5">
-          <span class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
-            <i class="fa-solid fa-shield-check"></i>
-          </span>
+          <span class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center"><i class="fa-solid fa-shield-check"></i></span>
           <span>Verifikasi Keaslian Surat</span>
         </button>
       </div>
-
       <div class="p-8 flex flex-col justify-center">
         <h2 class="text-xl font-bold text-slate-800 mb-1">Masuk Aplikasi</h2>
         <p class="text-xs text-slate-500 mb-6">Autentikasi resmi menggunakan akun yang terdaftar di Google Sheets.</p>
@@ -103,9 +106,7 @@
               <button type="button" onclick="togglePassVisibility('loginPass', this)" class="absolute right-3 top-3 text-slate-500 text-xs"><i class="fa-solid fa-eye"></i></button>
             </div>
           </div>
-          <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-lg text-sm">
-            <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk
-          </button>
+          <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-lg text-sm"><i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk</button>
         </form>
       </div>
     </div>
@@ -120,9 +121,7 @@
           <p id="userBadge" class="text-xs text-blue-200">UPTD SPNF SKB Kabupaten Mempawah</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openPublicVerifyModal()" class="btn-verify-glow px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
-            <i class="fa-solid fa-shield-check"></i> Verifikasi Keaslian Surat
-          </button>
+          <button type="button" onclick="openPublicVerifyModal()" class="btn-verify-glow px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-shield-check"></i> Verifikasi Keaslian Surat</button>
           <button onclick="openSettings()" class="px-3 py-1.5 bg-blue-800 hover:bg-blue-700 rounded-lg text-xs font-medium"><i class="fa-solid fa-gear mr-1"></i> Pengaturan &amp; Logo</button>
           <button onclick="loadAllData()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-xs font-medium"><i class="fa-solid fa-rotate mr-1"></i> Sinkron</button>
           <button onclick="handleLogout()" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 rounded-lg text-xs font-medium"><i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar</button>
@@ -178,6 +177,7 @@
               <label class="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="toggleAutoSave" checked /> Auto-Save Real-time</label>
             </div>
             <div class="bg-slate-50 border rounded-lg px-3 py-2 text-xs"><span id="realtimeStatus" class="font-semibold text-slate-600"><i class="fa-solid fa-cloud mr-1"></i> Auto-Save Real-time Siap</span></div>
+
             <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border rounded-xl text-xs">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-slate-700"><i class="fa-solid fa-file-lines mr-1 text-blue-900"></i>Template:</span>
@@ -224,14 +224,21 @@
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tujuan / Kepada Yth.</label><input type="text" id="skTujuan" oninput="triggerRealtimePreview()" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Perihal</label><input type="text" id="skPerihal" oninput="triggerRealtimePreview()" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Isi Surat</label>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Isi Surat (Rich Text &amp; Ruler Tanda :)</label>
                   <div class="border border-slate-300 rounded-xl overflow-hidden bg-white">
                     <div class="flex flex-wrap items-center gap-1 p-1.5 bg-slate-100 border-b text-xs">
                       <button type="button" onmousedown="event.preventDefault(); execEditorCmd('bold')" class="px-2 py-1 border rounded bg-white font-bold">B</button>
                       <button type="button" onmousedown="event.preventDefault(); execEditorCmd('italic')" class="px-2 py-1 border rounded bg-white italic">I</button>
                       <button type="button" onmousedown="event.preventDefault(); execEditorCmd('underline')" class="px-2 py-1 border rounded bg-white underline">U</button>
                       <button type="button" onmousedown="event.preventDefault(); execEditorCmd('justifyFull')" class="px-2 py-1 border rounded bg-white"><i class="fa-solid fa-align-justify"></i></button>
+                      <button type="button" onmousedown="event.preventDefault(); execEditorCmd('insertOrderedList')" class="px-2 py-1 border rounded bg-white"><i class="fa-solid fa-list-ol"></i></button>
+                      <button type="button" onmousedown="event.preventDefault(); execEditorCmd('insertUnorderedList')" class="px-2 py-1 border rounded bg-white"><i class="fa-solid fa-list-ul"></i></button>
                       <button type="button" onmousedown="event.preventDefault(); insertColonRow()" class="px-2 py-1 border border-blue-300 rounded bg-blue-50 text-blue-900 font-semibold">+ Baris :</button>
+                    </div>
+                    <div class="px-2.5 py-1 bg-slate-50 border-b flex items-center gap-2 text-[11px] text-slate-600">
+                      <span class="font-semibold whitespace-nowrap"><i class="fa-solid fa-ruler-horizontal mr-1 text-blue-900"></i>Ruler :</span>
+                      <div class="ruler-track flex-1 rounded"><input type="range" id="colonRuler" min="70" max="280" value="155" oninput="setColonRulerWidth(this.value)" /></div>
+                      <span id="colonRulerVal" class="font-mono w-12 text-right">155px</span>
                     </div>
                     <div id="skIsiEditor" contenteditable="true" oninput="syncEditorToInput()" class="editor-surface p-3 text-justify"></div>
                     <input type="hidden" id="skIsi" />
@@ -246,12 +253,30 @@
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Pangkat / Golongan</label><input type="text" id="stPangkat" oninput="triggerRealtimePreview()" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
               </div>
 
-              <div class="p-4 bg-slate-50 rounded-xl border space-y-2">
-                <div class="flex items-center justify-between"><label class="text-xs font-bold text-slate-700">Tanda Tangan Digital</label><label class="flex items-center gap-1.5 text-xs"><input type="checkbox" id="useTtd" checked onchange="updatePreview()" /> Tampilkan</label></div>
-                <canvas id="ttdCanvas" width="420" height="100" class="w-full bg-white border border-dashed border-slate-400 rounded-lg cursor-crosshair touch-none"></canvas>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="clearCanvas()" class="px-3 py-1 bg-slate-200 rounded text-xs font-semibold">Bersihkan</button>
-                  <button type="button" onclick="saveSignatureToDrive()" class="px-3 py-1 bg-emerald-600 text-white rounded text-xs font-semibold">Simpan TTD</button>
+              <!-- Tanda Tangan Digital (Upload Drive + Canvas) & Stempel -->
+              <div class="p-4 bg-slate-50 rounded-xl border space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-xs font-bold text-slate-700"><i class="fa-solid fa-file-arrow-up mr-1 text-blue-900"></i> Upload Tanda Tangan Digital (Google Drive)</label>
+                  <label class="flex items-center gap-1.5 text-xs"><input type="checkbox" id="useTtd" checked onchange="updatePreview()" /> Tampilkan di Surat</label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <input type="file" id="uploadTtdFile" accept="image/png,image/jpeg,image/webp" onchange="previewUploadedTtd(event)" class="border rounded-lg px-2.5 py-1.5 bg-white file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-blue-900 file:text-white file:font-semibold" />
+                  <select id="ttdScope" class="border rounded-lg px-2.5 py-1.5 bg-white font-semibold">
+                    <option value="global">Simpan Global (Kepala SKB)</option>
+                    <option value="surat">Khusus Surat Ini Saja</option>
+                  </select>
+                </div>
+                <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+                  <input type="checkbox" id="ttdRemoveWhiteBg" checked onchange="reprocessUploadedTtd()" />
+                  Bersihkan latar putih otomatis (transparan untuk scan kertas)
+                </label>
+                <canvas id="ttdCanvas" width="420" height="105" class="w-full bg-white border border-dashed border-slate-400 rounded-lg cursor-crosshair touch-none"></canvas>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="clearCanvas()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-semibold">Bersihkan</button>
+                    <button type="button" id="btnUploadTtdDrive" onclick="uploadSignatureToDrive()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload ke Drive</button>
+                  </div>
+                  <span id="ttdUploadStatus" class="text-[11px] font-medium text-slate-500">Belum di-upload</span>
                 </div>
                 <div class="pt-2 border-t flex items-center justify-between"><label class="text-xs font-bold text-slate-700">Stempel Transparan</label><label class="flex items-center gap-1.5 text-xs"><input type="checkbox" id="useStempel" checked onchange="updatePreview()" /> Tampilkan</label></div>
                 <input type="url" id="urlStempel" placeholder="URL stempel PNG transparan..." oninput="applyStempel(this.value)" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
@@ -397,7 +422,7 @@
     </main>
   </div>
 
-  <!-- MODAL VERIFIKASI KEASLIAN SURAT (PUBLIK / CEPAT) -->
+  <!-- MODAL VERIFIKASI KEASLIAN SURAT -->
   <div id="publicVerifyModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="btn-verify-glow text-white px-6 py-4 flex items-center justify-between">
@@ -448,7 +473,7 @@
     const TTD_KEY = "skb_ttd_url", STEMPEL_KEY = "skb_stempel_url", NIP_KEY = "skb_nip_kepala", SESSION_KEY = "skb_session_user";
     let state = { masuk: [], keluar: [], users: [], logs: [] };
     let drawing = false, currentSuratId = "", realtimeDraftId = "", currentVerifyStatus = "Menunggu Verifikasi Kepala", autoSaveTimer = null, syncIntervalId = null;
-    let monthlyMailChartInstance = null, verificationChartInstance = null;
+    let monthlyMailChartInstance = null, verificationChartInstance = null, rawUploadedTtdDataUrl = "";
 
     const $ = (id) => document.getElementById(id);
     const getApiUrl = () => localStorage.getItem(API_KEY) || "";
@@ -479,9 +504,10 @@
       if (kab) { localStorage.setItem(LOGO_KAB_KEY, kab); ["loginLogoKab","kopLogoKab"].forEach(id=>{const el=$(id);if(el){el.src=kab;el.classList.remove("hidden");}}); $("loginIconKab")?.classList.add("hidden"); }
       if (skb) { localStorage.setItem(LOGO_SKB_KEY, skb); ["loginLogoSkb","kopLogoSkb"].forEach(id=>{const el=$(id);if(el){el.src=skb;el.classList.remove("hidden");}}); $("loginIconSkb")?.classList.add("hidden"); }
     }
-    function applyTtd(url) { if (url) localStorage.setItem(TTD_KEY, url); const src = $("useTtd")?.checked ? (url || localStorage.getItem(TTD_KEY) || "") : ""; ["pvTtdStandar","pvTtdTengah"].forEach(id=>{const el=$(id);if(el){if(src){el.src=src;el.classList.remove("hidden");}else{el.src="";el.classList.add("hidden");}}}); }
+    function applyTtd(url) { if (url) localStorage.setItem(TTD_KEY, url); const src = $("useTtd")?.checked ? (url || $("ttdCanvas")?.dataset?.suratTtdUrl || localStorage.getItem(TTD_KEY) || "") : ""; ["pvTtdStandar","pvTtdTengah"].forEach(id=>{const el=$(id);if(el){if(src){el.src=src;el.classList.remove("hidden");}else{el.src="";el.classList.add("hidden");}}}); }
     function applyStempel(url) { if (url) localStorage.setItem(STEMPEL_KEY, url); const src = $("useStempel")?.checked ? (url || localStorage.getItem(STEMPEL_KEY) || "") : ""; ["pvStempelStandar","pvStempelTengah"].forEach(id=>{const el=$(id);if(el){if(src){el.src=src;el.classList.remove("hidden");}else{el.src="";el.classList.add("hidden");}}}); }
     function fileToBase64(file) { return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(file);}); }
+    function setTtdStatus(msg, cls = "text-slate-500") { const el = $("ttdUploadStatus"); if (!el) return; el.className = "text-[11px] font-medium " + cls; el.textContent = msg; }
 
     function initCanvas() {
       const c = $("ttdCanvas"); if (!c) return; const ctx = c.getContext("2d"); ctx.strokeStyle="#0f172a"; ctx.lineWidth=2.5; ctx.lineCap="round";
@@ -490,8 +516,75 @@
       c.addEventListener("mousemove",e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
       window.addEventListener("mouseup",()=>drawing=false);
     }
-    function clearCanvas(){ $("ttdCanvas").getContext("2d").clearRect(0,0,420,100); localStorage.removeItem(TTD_KEY); applyTtd(""); }
-    async function saveSignatureToDrive(){ const u=getApiUrl(), d=$("ttdCanvas").toDataURL("image/png"); applyTtd(d); if(!u)return alert("Atur URL Apps Script di Pengaturan."); const j=await(await fetch(u,{method:"POST",body:JSON.stringify({action:"saveSignature",fileData:d,fileName:"ttd_kepala.png"})})).json(); if(j.status==="success"){applyTtd(j.url);alert("TTD tersimpan!");} }
+    function clearCanvas(){ const c=$("ttdCanvas"); c.getContext("2d").clearRect(0,0,c.width,c.height); delete c.dataset.suratTtdUrl; rawUploadedTtdDataUrl=""; localStorage.removeItem(TTD_KEY); applyTtd(""); setTtdStatus("Belum di-upload"); }
+
+    function drawDataUrlToCanvas(dataUrl) {
+      const canvas = $("ttdCanvas"); if (!canvas || !dataUrl) return;
+      const ctx = canvas.getContext("2d"), img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        const s = Math.min(canvas.width/img.width, canvas.height/img.height, 1);
+        const w = img.width*s, h = img.height*s;
+        ctx.drawImage(img, (canvas.width-w)/2, (canvas.height-h)/2, w, h);
+        applyTtd(canvas.toDataURL("image/png")); updatePreview();
+      };
+      img.src = dataUrl;
+    }
+    function removeWhiteBackground(dataUrl, threshold = 235) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+          const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
+          const id = ctx.getImageData(0,0,c.width,c.height), d = id.data;
+          for (let i = 0; i < d.length; i += 4) { if (d[i]>=threshold && d[i+1]>=threshold && d[i+2]>=threshold) d[i+3]=0; }
+          ctx.putImageData(id,0,0); resolve(c.toDataURL("image/png"));
+        };
+        img.onerror = () => resolve(dataUrl); img.src = dataUrl;
+      });
+    }
+    function previewUploadedTtd(e) {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      if (!["image/png","image/jpeg","image/webp"].includes(file.type)) { e.target.value=""; return alert("Format harus PNG, JPG, atau WEBP."); }
+      if (file.size > 2*1024*1024) { e.target.value=""; return alert("Ukuran file maksimal 2 MB."); }
+      const r = new FileReader();
+      r.onload = async () => { rawUploadedTtdDataUrl = r.result; await reprocessUploadedTtd(); setTtdStatus("Siap di-upload: "+file.name, "text-blue-700"); };
+      r.readAsDataURL(file);
+    }
+    async function reprocessUploadedTtd() {
+      if (!rawUploadedTtdDataUrl) return;
+      const out = $("ttdRemoveWhiteBg")?.checked ? await removeWhiteBackground(rawUploadedTtdDataUrl) : rawUploadedTtdDataUrl;
+      drawDataUrlToCanvas(out);
+    }
+    async function uploadSignatureToDrive() {
+      const apiUrl = getApiUrl(), canvas = $("ttdCanvas"); if (!canvas) return;
+      const dataUrl = canvas.toDataURL("image/png"), scope = $("ttdScope")?.value || "global";
+      const file = $("uploadTtdFile")?.files?.[0], signer = ($("stNamaPejabat")?.value || getUser()?.username || "kepala").trim();
+      const fileName = file ? file.name.replace(/\.[^.]+$/, "")+".png" : `ttd_${signer}_${Date.now()}.png`;
+      applyTtd(dataUrl); updatePreview();
+      if (!apiUrl) { setTtdStatus("Lokal saja (atur URL Apps Script)", "text-amber-700"); return openSettings(); }
+      const btn = $("btnUploadTtdDrive"); if (btn) { btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin mr-1"></i> Mengupload...'; }
+      setTtdStatus("Mengupload ke Google Drive...", "text-blue-700");
+      try {
+        const u = getUser() || {};
+        const j = await (await fetch(apiUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "saveSignature", scope, signerKey: signer,
+            fileData: dataUrl.split(",")[1] || dataUrl, fileName, fileMime: "image/png",
+            nipKepala: ($("skNip")?.value || "").trim(),
+            actorUsername: u.username || "", actorNama: u.nama || "", actorRole: u.role || ""
+          })
+        })).json();
+        if (j.status === "success" && j.url) {
+          if (scope === "global") localStorage.setItem(TTD_KEY, j.url); else canvas.dataset.suratTtdUrl = j.url;
+          applyTtd(j.url); updatePreview();
+          setTtdStatus(scope === "global" ? "Tersimpan di Drive (Global)" : "Tersimpan di Drive (Surat Ini)", "text-emerald-700");
+          if ($("toggleAutoSave")?.checked) triggerRealtimePreview();
+        } else { setTtdStatus("Gagal upload", "text-red-600"); alert(j.message || "Gagal upload TTD."); }
+      } catch (_) { setTtdStatus("Kesalahan jaringan", "text-red-600"); }
+      finally { if (btn) { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload ke Drive'; } }
+    }
 
     function openSettings(){ $("apiUrlInput").value=getApiUrl(); $("urlLogoKab").value=localStorage.getItem(LOGO_KAB_KEY)||""; $("urlLogoSkb").value=localStorage.getItem(LOGO_SKB_KEY)||""; $("settingsModal").classList.remove("hidden"); }
     function closeSettings(){ $("settingsModal").classList.add("hidden"); }
@@ -545,6 +638,7 @@
     }
 
     function execEditorCmd(cmd,val=null){ $("skIsiEditor").focus(); document.execCommand(cmd,false,val); syncEditorToInput(); }
+    function setColonRulerWidth(px){ const v=Math.min(280,Math.max(70,parseInt(px,10)||155)); document.documentElement.style.setProperty("--colon-col-width",v+"px"); if($("colonRuler"))$("colonRuler").value=String(v); if($("colonRulerVal"))$("colonRulerVal").textContent=v+"px"; triggerRealtimePreview(); }
     function insertColonRow(){ $("skIsiEditor").focus(); document.execCommand("insertHTML",false,`<div class="colon-row"><div class="colon-label" contenteditable="true">Nama</div><div class="colon-sep">:</div><div class="colon-val" contenteditable="true">xxxxxx</div></div><p><br></p>`); syncEditorToInput(); }
     function alignColonLinesInEditor(){
       let changed=false;
@@ -577,8 +671,10 @@
     function triggerRealtimePreview(){ updatePreview(); if(!$("toggleAutoSave")?.checked)return; clearTimeout(autoSaveTimer); $("realtimeStatus").textContent="Menyimpan perubahan..."; autoSaveTimer=setTimeout(saveKeluarRealtime,1500); }
     async function saveKeluarRealtime(){
       const url=getApiUrl(); if(!url)return;
-      const jenis=$("skJenis").value, extra={dasar:$("stDasar").value,nama:$("stNama").value,jabatan:$("stJabatan").value,lembaga:$("stLembaga").value,untuk:$("stUntuk").value,hari:$("stHari").value,tglKegiatan:$("stTglKegiatan").value,tempat:$("stTempat").value,namaPejabat:$("stNamaPejabat").value,pangkat:$("stPangkat").value};
-      const j=await(await fetch(url,{method:"POST",body:JSON.stringify({action:"upsertKeluar",id:realtimeDraftId||currentSuratId||"",jenis,tglSurat:$("skTanggal").value,noSurat:$("skNomor").value,tujuan:$("skTujuan").value||extra.nama,perihal:$("skPerihal").value||extra.untuk,isi:$("skIsiEditor").innerHTML,penandatangan:$("skPenandatangan").value,ttdUrl:$("useTtd").checked?(localStorage.getItem(TTD_KEY)||""):"",dibuatOleh:getUser()?.username||"",extraJson:JSON.stringify(extra)})})).json();
+      const jenis=$("skJenis").value, suratTtdUrl=$("ttdCanvas")?.dataset?.suratTtdUrl||"";
+      const ttdUrl=$("useTtd")?.checked?(suratTtdUrl||localStorage.getItem(TTD_KEY)||""):"";
+      const extra={dasar:$("stDasar").value,nama:$("stNama").value,jabatan:$("stJabatan").value,lembaga:$("stLembaga").value,untuk:$("stUntuk").value,hari:$("stHari").value,tglKegiatan:$("stTglKegiatan").value,tempat:$("stTempat").value,namaPejabat:$("stNamaPejabat").value,pangkat:$("stPangkat").value};
+      const j=await(await fetch(url,{method:"POST",body:JSON.stringify({action:"upsertKeluar",id:realtimeDraftId||currentSuratId||"",jenis,tglSurat:$("skTanggal").value,noSurat:$("skNomor").value,tujuan:$("skTujuan").value||extra.nama,perihal:$("skPerihal").value||extra.untuk,isi:$("skIsiEditor").innerHTML,penandatangan:$("skPenandatangan").value,ttdUrl,dibuatOleh:getUser()?.username||"",extraJson:JSON.stringify(extra)})})).json();
       if(j.status==="success"){realtimeDraftId=j.id;currentSuratId=j.id;$("realtimeStatus").textContent="Tersimpan ke Drive";}
     }
     function updatePreview(){
@@ -591,7 +687,7 @@
       $("pvStDasar").textContent=$("stDasar").value||"-"; $("pvStNama").textContent=$("stNama").value||"-"; $("pvStJabatan").textContent=$("stJabatan").value||"-"; $("pvStLembaga").textContent=$("stLembaga").value||"-"; $("pvStUntuk").textContent=$("stUntuk").value||"-"; $("pvStHari").textContent=$("stHari").value||"-"; $("pvStTglKegiatan").textContent=$("stTglKegiatan").value||"-"; $("pvStTempat").textContent=$("stTempat").value||"-";
       $("pvStNamaPejabat").textContent=$("stNamaPejabat").value||"-"; $("pvNamaPejabatStd").textContent=$("stNamaPejabat").value||"-"; $("pvStPangkat").textContent=$("stPangkat").value||"";
       const nip=$("skNip").value.trim(); $("pvNipStandar").textContent=nip?"NIP. "+nip:""; $("pvNipTengah").textContent=nip?"NIP. "+nip:"";
-      applyTtd(localStorage.getItem(TTD_KEY)||""); applyStempel(localStorage.getItem(STEMPEL_KEY)||"");
+      applyTtd($("ttdCanvas")?.dataset?.suratTtdUrl||localStorage.getItem(TTD_KEY)||""); applyStempel(localStorage.getItem(STEMPEL_KEY)||"");
       if(typeof QRCode!=="undefined"){const u=`${location.href.replace(/[^/]*$/,"verifikasi.html")}?token=${encodeURIComponent(currentSuratId||no)}`;$("pvQrCode").innerHTML="";new QRCode($("pvQrCode"),{text:u,width:62,height:62});$("pvQrUrl").textContent=u;}
     }
     function applyPaperSize(){ $("printArea").classList.toggle("paper-f4",$("paperSize").value==="F4"); $("printArea").classList.toggle("paper-a4",$("paperSize").value!=="F4"); }
@@ -608,7 +704,7 @@
         if(j.status==="success"){
           state.masuk=j.masuk||[]; state.keluar=j.keluar||[]; state.users=j.users||[]; state.logs=j.logs||[];
           $("statMasuk").textContent=state.masuk.length; $("statKeluar").textContent=state.keluar.length; $("statStatus").textContent="Terhubung Real-time";
-          if(j.settings){applyLogos(j.settings.logoKab,j.settings.logoSkb);if(j.settings.ttdKepala)applyTtd(j.settings.ttdKepala);if(j.settings.stempel)applyStempel(j.settings.stempel);}
+          if(j.settings){applyLogos(j.settings.logoKab,j.settings.logoSkb);if(j.settings.ttdKepala){applyTtd(j.settings.ttdKepala);setTtdStatus("TTD Global aktif dari Drive","text-emerald-700");}if(j.settings.stempel)applyStempel(j.settings.stempel);}
           renderTables(); renderUsers(); renderLogs(); renderMonthlyChart(); renderVerificationChart();
         }
       }catch(_){$("statStatus").textContent="Gagal Sinkron";}
@@ -620,7 +716,7 @@
       $("tbodyMasuk").innerHTML=fm.map(r=>`<tr class="border-b"><td class="p-2">${r.tglTerima||"-"}</td><td class="p-2">${r.noAgenda||"-"}</td><td class="p-2">${r.noSurat||"-"}</td><td class="p-2">${r.pengirim||"-"}</td><td class="p-2">${r.perihal||"-"}</td><td class="p-2">${r.fileUrl?`<a href="${r.fileUrl}" target="_blank" class="text-blue-700 underline">Lihat</a>`:"-"}</td><td class="p-2"><button onclick="deleteItem('masuk','${r.id}')" class="text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("");
       $("tbodyKeluar").innerHTML=fk.map((r,i)=>`<tr class="border-b"><td class="p-2">${r.tglSurat||"-"}</td><td class="p-2">${r.noSurat||"-"}</td><td class="p-2">${r.jenis||"-"}</td><td class="p-2">${r.tujuan||"-"}</td><td class="p-2">${r.perihal||"-"}</td><td class="p-2">${classifyVerifyStatus(r.statusVerifikasi)}</td><td class="p-2 whitespace-nowrap space-x-2"><button onclick="openPublicVerifyModal('${escapeHtml(r.noSurat)}')" class="text-teal-700 text-xs font-semibold">Cek</button><button onclick="startEditKeluarByObj(state.keluar[${i}])" class="text-blue-700 text-xs font-semibold">Edit</button><button onclick="deleteItem('keluar','${r.id}')" class="text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("");
     }
-    function startEditKeluarByObj(r){ currentSuratId=r.id;realtimeDraftId=r.id;currentVerifyStatus=r.statusVerifikasi||"Menunggu Verifikasi Kepala";$("skJenis").value=r.jenis||"Tugas";$("skTanggal").value=normalizeDateOnly(r.tglSurat);$("skNomor").value=r.noSurat||"";$("skNomor").dataset.auto="0";$("skTujuan").value=r.tujuan||"";$("skPerihal").value=r.perihal||"";$("skIsiEditor").innerHTML=r.isi||"";$("skPenandatangan").value=r.penandatangan||"";$("verifyStatusText").textContent="Status: "+currentVerifyStatus;onJenisChange();switchTab("keluar"); }
+    function startEditKeluarByObj(r){ currentSuratId=r.id;realtimeDraftId=r.id;currentVerifyStatus=r.statusVerifikasi||"Menunggu Verifikasi Kepala";$("skJenis").value=r.jenis||"Tugas";$("skTanggal").value=normalizeDateOnly(r.tglSurat);$("skNomor").value=r.noSurat||"";$("skNomor").dataset.auto="0";$("skTujuan").value=r.tujuan||"";$("skPerihal").value=r.perihal||"";$("skIsiEditor").innerHTML=r.isi||"";$("skPenandatangan").value=r.penandatangan||"";if(r.ttdUrl)$("ttdCanvas").dataset.suratTtdUrl=r.ttdUrl;else delete $("ttdCanvas").dataset.suratTtdUrl;$("verifyStatusText").textContent="Status: "+currentVerifyStatus;onJenisChange();switchTab("keluar"); }
     async function submitSuratKeluar(e){e.preventDefault();await saveKeluarRealtime();alert("Surat keluar tersimpan!");await loadAllData();}
     async function submitSuratMasuk(e){e.preventDefault();const f=$("smFile").files[0];await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"addMasuk",tglTerima:$("smTglTerima").value,noAgenda:$("smNoAgenda").value,tglSurat:$("smTglSurat").value,sifat:$("smSifat").value,noSurat:$("smNoSurat").value,pengirim:$("smPengirim").value,perihal:$("smPerihal").value,fileData:f?await fileToBase64(f):"",fileName:f?f.name:"",fileMime:f?f.type:""})});alert("Surat masuk tersimpan!");e.target.reset();await loadAllData();}
     async function deleteItem(type,id){if(!confirm("Hapus data ini?"))return;await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"delete",type,id})});await loadAllData();}
