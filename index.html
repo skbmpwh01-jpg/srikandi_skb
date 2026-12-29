@@ -15,8 +15,6 @@
     .paper-frame { background: #fff; color: #000; margin: 0 auto; box-sizing: border-box; }
     .paper-a4 { width: 210mm; min-height: 297mm; padding: 16mm 18mm; }
     .paper-f4 { width: 215mm; min-height: 330mm; padding: 16mm 18mm; }
-    .disp-paper-a4 { width: 210mm; min-height: 297mm; padding: 14mm 16mm; }
-    .disp-paper-f4 { width: 215mm; min-height: 330mm; padding: 14mm 16mm; }
 
     .editor-surface { min-height: 185px; outline: none; line-height: 1.5; font-family: "Times New Roman", Times, serif; font-size: 13px; }
     .editor-surface ol, .paper-frame ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.25rem 0; }
@@ -50,20 +48,8 @@
     @media print {
       .colon-row { display: grid !important; grid-template-columns: var(--colon-col-width) 16px 1fr !important; align-items: baseline !important; }
       body * { visibility: hidden; }
-      body:not(.printing-disposisi):not(.printing-rekap) #printArea, body:not(.printing-disposisi):not(.printing-rekap) #printArea * { visibility: visible; }
-      body:not(.printing-disposisi):not(.printing-rekap) #printArea { position: absolute; left: 0; top: 0; margin: 0 !important; box-shadow: none !important; }
-      body.printing-disposisi #dispPrintArea, body.printing-disposisi #dispPrintArea * { visibility: visible; }
-      body.printing-disposisi #dispPrintArea { position: absolute; left: 0; top: 0; margin: 0 !important; box-shadow: none !important; border: none !important; }
-      body.printing-rekap #rekapPrintArea, body.printing-rekap #rekapPrintArea * { visibility: visible; }
-      body.printing-rekap #rekapPrintArea { display: block !important; position: absolute; left: 0; top: 0; margin: 0 !important; box-sizing: border-box; color: #000; background: #fff; }
-      body.printing-rekap.rekap-a4.rekap-portrait #rekapPrintArea { width: 210mm; min-height: 297mm; padding: 12mm 14mm; }
-      body.printing-rekap.rekap-f4.rekap-portrait #rekapPrintArea { width: 215mm; min-height: 330mm; padding: 12mm 14mm; }
-      body.printing-rekap.rekap-a4.rekap-landscape #rekapPrintArea { width: 297mm; min-height: 210mm; padding: 10mm 14mm; }
-      body.printing-rekap.rekap-f4.rekap-landscape #rekapPrintArea { width: 330mm; min-height: 215mm; padding: 10mm 14mm; }
-      body.printing-rekap table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
-      body.printing-rekap th, body.printing-rekap td { border: 1px solid #000; padding: 5px 6px; vertical-align: top; }
-      body.printing-rekap thead { display: table-header-group; }
-      body.printing-rekap tr { break-inside: avoid; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: absolute; left: 0; top: 0; margin: 0 !important; box-shadow: none !important; }
     }
   </style>
 </head>
@@ -122,7 +108,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openPublicVerifyModal()" class="btn-verify-glow px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-shield-check"></i> Verifikasi Keaslian Surat</button>
-          <button onclick="openSettings()" class="px-3 py-1.5 bg-blue-800 hover:bg-blue-700 rounded-lg text-xs font-medium"><i class="fa-solid fa-gear mr-1"></i> Pengaturan &amp; Logo</button>
+          <button onclick="openSettings()" class="px-3 py-1.5 bg-blue-800 hover:bg-blue-700 rounded-lg text-xs font-medium"><i class="fa-solid fa-gear mr-1"></i> Pengaturan &amp; Kop</button>
           <button onclick="loadAllData()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-xs font-medium"><i class="fa-solid fa-rotate mr-1"></i> Sinkron</button>
           <button onclick="handleLogout()" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 rounded-lg text-xs font-medium"><i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar</button>
         </div>
@@ -295,15 +281,19 @@
           <!-- PREVIEW -->
           <div class="bg-slate-200 p-4 rounded-xl overflow-auto">
             <div id="printArea" class="paper-frame paper-a4 font-serif leading-snug text-[13px] shadow">
+              <!-- KOP SURAT DENGAN ALAMAT -->
               <div class="flex items-center justify-between border-b-4 border-double border-black pb-2 mb-5 gap-2">
                 <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center"><img id="kopLogoKab" src="" alt="Logo Kab" class="max-h-16 max-w-16 object-contain hidden" /></div>
-                <div class="text-center flex-1">
+                <div class="text-center flex-1 leading-tight">
                   <p class="text-[11px] font-bold uppercase">Pemerintah Kabupaten Mempawah</p>
                   <p class="text-[12px] font-bold uppercase">Dinas Pendidikan, Pemuda, Olahraga dan Pariwisata</p>
                   <p class="text-[15px] font-bold uppercase">UPTD SPNF SKB Kabupaten Mempawah</p>
+                  <p id="pvKopAlamat" class="text-[10.5px] mt-0.5">Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat</p>
+                  <p id="pvKopKontak" class="text-[9.5px] text-slate-700">Kode Pos 78912 • Email: skb.mempawah@gmail.com</p>
                 </div>
                 <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center"><img id="kopLogoSkb" src="" alt="Logo SKB" class="max-h-16 max-w-16 object-contain hidden" /></div>
               </div>
+
               <div id="layoutStandar" class="hidden">
                 <div class="flex justify-between items-start mb-5">
                   <table><tr><td class="pr-2">Nomor</td><td class="pr-2">:</td><td id="pvNomor">-</td></tr><tr><td class="pr-2">Perihal</td><td class="pr-2">:</td><td id="pvPerihal" class="font-bold">-</td></tr></table>
@@ -323,6 +313,7 @@
                   </div>
                 </div>
               </div>
+
               <div id="layoutTengah">
                 <div class="text-center mb-5"><h2 id="pvJudulTengah" class="text-base font-bold underline uppercase">SURAT TUGAS</h2><p class="text-[13px] mt-0.5">NOMOR: <span id="pvNomorTengah">-</span></p></div>
                 <div id="pvBodySuratTugas" class="space-y-3 mb-6">
@@ -344,6 +335,7 @@
                   </div>
                 </div>
               </div>
+
               <div class="flex items-center gap-3 mt-6 pt-3 border-t border-slate-300">
                 <div id="pvQrCode" class="w-16 h-16 flex-shrink-0"></div>
                 <div class="text-[9.5px] font-sans text-slate-600 leading-tight"><p class="font-bold text-slate-800">Verifikasi Elektronik E-Surat SKB Mempawah</p><p id="pvQrUrl" class="font-mono break-all text-[8.5px]">-</p></div>
@@ -446,11 +438,16 @@
     </div>
   </div>
 
-  <!-- MODAL PENGATURAN -->
+  <!-- MODAL PENGATURAN & KOP -->
   <div id="settingsModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">Pengaturan Drive &amp; Logo</h3><button onclick="closeSettings()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">Pengaturan Drive, Kop &amp; Logo</h3><button onclick="closeSettings()"><i class="fa-solid fa-xmark"></i></button></div>
       <input type="url" id="apiUrlInput" placeholder="URL Web App Apps Script (/exec)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <div class="p-3 bg-slate-50 rounded-lg border space-y-2">
+        <p class="text-xs font-bold text-slate-800">Alamat &amp; Kontak Kop Surat</p>
+        <input type="text" id="setAlamatKop" placeholder="Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" />
+        <input type="text" id="setKontakKop" placeholder="Kode Pos 78912 • Email: skb.mempawah@gmail.com" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" />
+      </div>
       <div class="p-3 bg-slate-50 rounded-lg border space-y-1.5"><p class="text-xs font-bold text-blue-900">Logo Kabupaten Mempawah</p><input type="url" id="urlLogoKab" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" /><input type="file" id="fileLogoKab" accept="image/*" class="text-xs" /></div>
       <div class="p-3 bg-slate-50 rounded-lg border space-y-1.5"><p class="text-xs font-bold text-emerald-800">Logo SKB Mempawah</p><input type="url" id="urlLogoSkb" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" /><input type="file" id="fileLogoSkb" accept="image/*" class="text-xs" /></div>
       <div class="flex justify-end gap-2"><button onclick="closeSettings()" class="px-4 py-2 text-sm">Batal</button><button onclick="saveSettings()" class="px-4 py-2 text-sm bg-blue-900 text-white rounded-lg font-semibold">Simpan</button></div>
@@ -471,6 +468,10 @@
   <script>
     const API_KEY = "skb_mempawah_gas_url", LOGO_KAB_KEY = "skb_logo_kab", LOGO_SKB_KEY = "skb_logo_skb";
     const TTD_KEY = "skb_ttd_url", STEMPEL_KEY = "skb_stempel_url", NIP_KEY = "skb_nip_kepala", SESSION_KEY = "skb_session_user";
+    const ALAMAT_KOP_KEY = "skb_alamat_kop", KONTAK_KOP_KEY = "skb_kontak_kop";
+    const DEFAULT_ALAMAT_KOP = "Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat";
+    const DEFAULT_KONTAK_KOP = "Kode Pos 78912 • Email: skb.mempawah@gmail.com";
+
     let state = { masuk: [], keluar: [], users: [], logs: [] };
     let drawing = false, currentSuratId = "", realtimeDraftId = "", currentVerifyStatus = "Menunggu Verifikasi Kepala", autoSaveTimer = null, syncIntervalId = null;
     let monthlyMailChartInstance = null, verificationChartInstance = null, rawUploadedTtdDataUrl = "";
@@ -481,6 +482,15 @@
     const escapeHtml = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const normalizeDateOnly = (val) => { if (!val) return ""; const s = String(val).trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10); const d = new Date(s); return isNaN(d) ? "" : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const formatIndoDate = (str) => { const n = normalizeDateOnly(str); if (!n) return "-"; const m = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]; const d = new Date(n+"T00:00:00"); return isNaN(d) ? str : `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`; };
+
+    function applyKopInfo(alamat, kontak) {
+      const a = (alamat ?? localStorage.getItem(ALAMAT_KOP_KEY) ?? DEFAULT_ALAMAT_KOP).trim() || DEFAULT_ALAMAT_KOP;
+      const k = (kontak ?? localStorage.getItem(KONTAK_KOP_KEY) ?? DEFAULT_KONTAK_KOP).trim();
+      localStorage.setItem(ALAMAT_KOP_KEY, a);
+      localStorage.setItem(KONTAK_KOP_KEY, k);
+      if ($("pvKopAlamat")) $("pvKopAlamat").textContent = a;
+      if ($("pvKopKontak")) { $("pvKopKontak").textContent = k; $("pvKopKontak").classList.toggle("hidden", !k); }
+    }
 
     function openPublicVerifyModal(prefill="") { if (prefill) $("pubVerifyInput").value = prefill; $("publicVerifyModal").classList.remove("hidden"); if ($("pubVerifyInput").value.trim()) checkPublicVerify(); }
     function closePublicVerifyModal() { $("publicVerifyModal").classList.add("hidden"); }
@@ -586,14 +596,31 @@
       finally { if (btn) { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload ke Drive'; } }
     }
 
-    function openSettings(){ $("apiUrlInput").value=getApiUrl(); $("urlLogoKab").value=localStorage.getItem(LOGO_KAB_KEY)||""; $("urlLogoSkb").value=localStorage.getItem(LOGO_SKB_KEY)||""; $("settingsModal").classList.remove("hidden"); }
+    function openSettings(){
+      $("apiUrlInput").value=getApiUrl();
+      $("setAlamatKop").value=localStorage.getItem(ALAMAT_KOP_KEY)||DEFAULT_ALAMAT_KOP;
+      $("setKontakKop").value=localStorage.getItem(KONTAK_KOP_KEY)||DEFAULT_KONTAK_KOP;
+      $("urlLogoKab").value=localStorage.getItem(LOGO_KAB_KEY)||"";
+      $("urlLogoSkb").value=localStorage.getItem(LOGO_SKB_KEY)||"";
+      $("settingsModal").classList.remove("hidden");
+    }
     function closeSettings(){ $("settingsModal").classList.add("hidden"); }
     async function saveSettings(){
       const url=$("apiUrlInput").value.trim(); if(url) localStorage.setItem(API_KEY,url);
+      const alamatKop=$("setAlamatKop").value.trim()||DEFAULT_ALAMAT_KOP;
+      const kontakKop=$("setKontakKop").value.trim();
+      applyKopInfo(alamatKop, kontakKop);
       const fk=$("fileLogoKab").files[0], fs=$("fileLogoSkb").files[0], uk=$("urlLogoKab").value.trim(), us=$("urlLogoSkb").value.trim();
-      if(url&&(fk||uk)){const p={action:"saveLogo",key:"logoKab",logoUrl:uk};if(fk){p.fileData=await fileToBase64(fk);p.fileName=fk.name;p.fileMime=fk.type;}const j=await(await fetch(url,{method:"POST",body:JSON.stringify(p)})).json();if(j.url)applyLogos(j.url,null);}else if(uk)applyLogos(uk,null);
-      if(url&&(fs||us)){const p={action:"saveLogo",key:"logoSkb",logoUrl:us};if(fs){p.fileData=await fileToBase64(fs);p.fileName=fs.name;p.fileMime=fs.type;}const j=await(await fetch(url,{method:"POST",body:JSON.stringify(p)})).json();if(j.url)applyLogos(null,j.url);}else if(us)applyLogos(null,us);
-      closeSettings(); if(url)loadAllData();
+      if(url){
+        await fetch(url,{method:"POST",body:JSON.stringify({action:"saveKopSettings",alamatKop,kontakKop})});
+        if(fk||uk){const p={action:"saveLogo",key:"logoKab",logoUrl:uk};if(fk){p.fileData=await fileToBase64(fk);p.fileName=fk.name;p.fileMime=fk.type;}const j=await(await fetch(url,{method:"POST",body:JSON.stringify(p)})).json();if(j.url)applyLogos(j.url,null);}
+        if(fs||us){const p={action:"saveLogo",key:"logoSkb",logoUrl:us};if(fs){p.fileData=await fileToBase64(fs);p.fileName=fs.name;p.fileMime=fs.type;}const j=await(await fetch(url,{method:"POST",body:JSON.stringify(p)})).json();if(j.url)applyLogos(null,j.url);}
+        loadAllData();
+      } else {
+        if(uk)applyLogos(uk,null);
+        if(us)applyLogos(null,us);
+      }
+      closeSettings();
     }
 
     async function handleLogin(e){
@@ -678,6 +705,7 @@
       if(j.status==="success"){realtimeDraftId=j.id;currentSuratId=j.id;$("realtimeStatus").textContent="Tersimpan ke Drive";}
     }
     function updatePreview(){
+      applyKopInfo();
       const jenis=$("skJenis").value, tglIndo=formatIndoDate($("skTanggal").value), no=$("skNomor").value||"-", isTengah=(jenis==="Tugas"||jenis==="Keterangan");
       $("layoutStandar").classList.toggle("hidden",isTengah); $("layoutTengah").classList.toggle("hidden",!isTengah);
       $("pvBodySuratTugas").classList.toggle("hidden",jenis!=="Tugas"); $("pvIsiTengah").classList.toggle("hidden",jenis!=="Keterangan");
@@ -704,7 +732,12 @@
         if(j.status==="success"){
           state.masuk=j.masuk||[]; state.keluar=j.keluar||[]; state.users=j.users||[]; state.logs=j.logs||[];
           $("statMasuk").textContent=state.masuk.length; $("statKeluar").textContent=state.keluar.length; $("statStatus").textContent="Terhubung Real-time";
-          if(j.settings){applyLogos(j.settings.logoKab,j.settings.logoSkb);if(j.settings.ttdKepala){applyTtd(j.settings.ttdKepala);setTtdStatus("TTD Global aktif dari Drive","text-emerald-700");}if(j.settings.stempel)applyStempel(j.settings.stempel);}
+          if(j.settings){
+            applyLogos(j.settings.logoKab,j.settings.logoSkb);
+            applyKopInfo(j.settings.alamatKop,j.settings.kontakKop);
+            if(j.settings.ttdKepala){applyTtd(j.settings.ttdKepala);setTtdStatus("TTD Global aktif dari Drive","text-emerald-700");}
+            if(j.settings.stempel)applyStempel(j.settings.stempel);
+          }
           renderTables(); renderUsers(); renderLogs(); renderMonthlyChart(); renderVerificationChart();
         }
       }catch(_){$("statStatus").textContent="Gagal Sinkron";}
@@ -733,7 +766,7 @@
     window.addEventListener("DOMContentLoaded",()=>{
       const t=new Date().toISOString().slice(0,10);$("skTanggal").value=t;$("smTglTerima").value=t;$("smTglSurat").value=t;
       initCanvas();applyLogos(localStorage.getItem(LOGO_KAB_KEY),localStorage.getItem(LOGO_SKB_KEY));
-      onJenisChange();if(getUser())showApp();
+      applyKopInfo();onJenisChange();if(getUser())showApp();
     });
   </script>
 </body>
