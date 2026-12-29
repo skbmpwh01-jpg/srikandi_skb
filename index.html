@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-Surat | SKB Mempawah</title>
+  <title>E-Surat | UPTD SPNF SKB Kabupaten Mempawah</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -70,7 +70,7 @@
           </div>
         </div>
         <h1 class="text-2xl font-bold tracking-wide">E-SURAT</h1>
-        <p class="text-blue-200 font-medium text-sm mt-1">SKB Mempawah</p>
+        <p class="text-blue-200 font-medium text-sm mt-1">UPTD SPNF SKB Kabupaten Mempawah</p>
 
         <button type="button" onclick="openPublicVerifyModal()" class="btn-verify-glow mt-7 w-full max-w-xs text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2.5">
           <span class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center"><i class="fa-solid fa-shield-check"></i></span>
@@ -104,7 +104,7 @@
       <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-lg font-bold leading-tight">E-SURAT SKB MEMPAWAH</h1>
-          <p id="userBadge" class="text-xs text-blue-200">SKB Mempawah</p>
+          <p id="userBadge" class="text-xs text-blue-200">UPTD SPNF SKB Kabupaten Mempawah</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openPublicVerifyModal()" class="btn-verify-glow px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-shield-check"></i> Verifikasi Keaslian Surat</button>
@@ -160,8 +160,30 @@
           <div class="bg-white p-6 rounded-xl shadow-sm border space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-lg font-bold text-slate-800">Form Surat Keluar</h3>
-              <label class="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="toggleAutoSave" checked /> Auto-Save Real-time</label>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="toggleQuickKopEditor()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border rounded-lg text-xs font-semibold text-blue-900">
+                  <i class="fa-solid fa-pen-to-square mr-1"></i> Edit Kop
+                </button>
+                <label class="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="toggleAutoSave" checked /> Auto-Save Real-time</label>
+              </div>
             </div>
+
+            <!-- Panel Tulis Kop Cepat -->
+            <div id="quickKopPanel" class="hidden p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-950"><i class="fa-solid fa-heading mr-1"></i> Penulisan Kop Surat</span>
+                <div class="flex gap-2">
+                  <button type="button" onclick="resetKopDefault()" class="text-slate-600 underline">Reset Default</button>
+                  <button type="button" onclick="syncKopToDrive()" class="px-2.5 py-1 bg-blue-900 text-white rounded font-semibold">Simpan Kop</button>
+                </div>
+              </div>
+              <input type="text" id="kopBaris1" oninput="applyKopFromInputs()" placeholder="Baris 1 (Pemerintah Daerah)" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+              <input type="text" id="kopBaris2" oninput="applyKopFromInputs()" placeholder="Baris 2 (Dinas / Instansi)" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+              <input type="text" id="kopBaris3" oninput="applyKopFromInputs()" placeholder="Baris 3 (Nama Satuan Pendidikan)" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+              <input type="text" id="kopAlamat" oninput="applyKopFromInputs()" placeholder="Alamat lengkap" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+              <input type="text" id="kopKontak" oninput="applyKopFromInputs()" placeholder="Kode pos / email / telepon" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+            </div>
+
             <div class="bg-slate-50 border rounded-lg px-3 py-2 text-xs"><span id="realtimeStatus" class="font-semibold text-slate-600"><i class="fa-solid fa-cloud mr-1"></i> Auto-Save Real-time Siap</span></div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border rounded-xl text-xs">
@@ -233,13 +255,12 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan Penandatangan</label><input type="text" id="skPenandatangan" value="Kepala SKB Mempawah" oninput="triggerRealtimePreview()" required class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan Penandatangan</label><input type="text" id="skPenandatangan" value="Kepala UPTD SPNF SKB Kabupaten Mempawah" oninput="triggerRealtimePreview()" required class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">NIP Kepala / Pejabat</label><input type="text" id="skNip" oninput="triggerRealtimePreview()" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pejabat</label><input type="text" id="stNamaPejabat" oninput="triggerRealtimePreview()" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Pangkat / Golongan</label><input type="text" id="stPangkat" oninput="triggerRealtimePreview()" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
               </div>
 
-              <!-- Tanda Tangan Digital (Upload Drive + Canvas) & Stempel -->
               <div class="p-4 bg-slate-50 rounded-xl border space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <label class="text-xs font-bold text-slate-700"><i class="fa-solid fa-file-arrow-up mr-1 text-blue-900"></i> Upload Tanda Tangan Digital (Google Drive)</label>
@@ -281,13 +302,12 @@
           <!-- PREVIEW -->
           <div class="bg-slate-200 p-4 rounded-xl overflow-auto">
             <div id="printArea" class="paper-frame paper-a4 font-serif leading-snug text-[13px] shadow">
-              <!-- KOP SURAT DENGAN ALAMAT -->
               <div class="flex items-center justify-between border-b-4 border-double border-black pb-2 mb-5 gap-2">
                 <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center"><img id="kopLogoKab" src="" alt="Logo Kab" class="max-h-16 max-w-16 object-contain hidden" /></div>
                 <div class="text-center flex-1 leading-tight">
-                  <p class="text-[11px] font-bold uppercase">Pemerintah Kabupaten Mempawah</p>
-                  <p class="text-[12px] font-bold uppercase">Dinas Pendidikan, Pemuda, Olahraga dan Pariwisata</p>
-                  <p class="text-[15px] font-bold uppercase">Sanggar Kegiatan Belajar Mempawah</p>
+                  <p id="pvKopBaris1" class="text-[11px] font-bold uppercase">Pemerintah Kabupaten Mempawah</p>
+                  <p id="pvKopBaris2" class="text-[12px] font-bold uppercase">Dinas Pendidikan, Pemuda, Olahraga dan Pariwisata</p>
+                  <p id="pvKopBaris3" class="text-[15px] font-bold uppercase">UPTD SPNF SKB Kabupaten Mempawah</p>
                   <p id="pvKopAlamat" class="text-[10.5px] mt-0.5">Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat</p>
                   <p id="pvKopKontak" class="text-[9.5px] text-slate-700">Kode Pos 78912 • Email: skb.mempawah@gmail.com</p>
                 </div>
@@ -303,7 +323,7 @@
                 <div id="pvIsi" class="text-justify mb-8 min-h-[120px]"></div>
                 <div class="flex justify-end">
                   <div class="w-72 text-center">
-                    <p id="pvPenandatangan" class="font-bold">Kepala SKB Mempawah</p>
+                    <p id="pvPenandatangan" class="font-bold">Kepala UPTD SPNF SKB Kabupaten Mempawah</p>
                     <div class="relative h-24 flex items-center justify-center my-1">
                       <img id="pvStempelStandar" src="" alt="Stempel" class="hidden absolute left-2 top-1 w-24 h-24 object-contain opacity-80 mix-blend-multiply pointer-events-none" />
                       <img id="pvTtdStandar" src="" alt="TTD" class="relative z-10 max-h-20 object-contain hidden" />
@@ -326,7 +346,7 @@
                 <div class="flex justify-end mt-6">
                   <div class="w-80 text-left text-[13px]">
                     <p>Ditetapkan di Mempawah</p><p class="mb-2">Pada tanggal <span id="pvTanggalTengah">-</span></p>
-                    <p id="pvPenandatanganTengah" class="mb-1">Kepala SKB Mempawah,</p>
+                    <p id="pvPenandatanganTengah" class="mb-1">Kepala UPTD SPNF SKB Kabupaten Mempawah,</p>
                     <div class="relative h-20 flex items-center justify-start my-1">
                       <img id="pvStempelTengah" src="" alt="Stempel" class="hidden absolute left-0 top-0 w-20 h-20 object-contain opacity-80 mix-blend-multiply pointer-events-none" />
                       <img id="pvTtdTengah" src="" alt="TTD" class="relative z-10 max-h-16 object-contain hidden" />
@@ -444,9 +464,15 @@
       <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">Pengaturan Drive, Kop &amp; Logo</h3><button onclick="closeSettings()"><i class="fa-solid fa-xmark"></i></button></div>
       <input type="url" id="apiUrlInput" placeholder="URL Web App Apps Script (/exec)" class="w-full border rounded-lg px-3 py-2 text-sm" />
       <div class="p-3 bg-slate-50 rounded-lg border space-y-2">
-        <p class="text-xs font-bold text-slate-800">Alamat &amp; Kontak Kop Surat</p>
-        <input type="text" id="setAlamatKop" placeholder="Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" />
-        <input type="text" id="setKontakKop" placeholder="Kode Pos 78912 • Email: skb.mempawah@gmail.com" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" />
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-800">Penulisan Kop Surat</p>
+          <button type="button" onclick="resetKopDefault()" class="text-[11px] text-blue-700 underline">Reset Default</button>
+        </div>
+        <input type="text" id="setKopBaris1" placeholder="Baris 1 (Pemerintah Daerah)" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" />
+        <input type="text" id="setKopBaris2" placeholder="Baris 2 (Dinas / Instansi)" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" />
+        <input type="text" id="setKopBaris3" placeholder="Baris 3 (Nama Satuan Pendidikan)" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" />
+        <input type="text" id="setAlamatKop" placeholder="Alamat lengkap" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" />
+        <input type="text" id="setKontakKop" placeholder="Kode pos / email / telepon" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" />
       </div>
       <div class="p-3 bg-slate-50 rounded-lg border space-y-1.5"><p class="text-xs font-bold text-blue-900">Logo Kabupaten Mempawah</p><input type="url" id="urlLogoKab" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" /><input type="file" id="fileLogoKab" accept="image/*" class="text-xs" /></div>
       <div class="p-3 bg-slate-50 rounded-lg border space-y-1.5"><p class="text-xs font-bold text-emerald-800">Logo SKB Mempawah</p><input type="url" id="urlLogoSkb" class="w-full border rounded px-2.5 py-1.5 text-xs bg-white" /><input type="file" id="fileLogoSkb" accept="image/*" class="text-xs" /></div>
@@ -467,10 +493,18 @@
 
   <script>
     const API_KEY = "skb_mempawah_gas_url", LOGO_KAB_KEY = "skb_logo_kab", LOGO_SKB_KEY = "skb_logo_skb";
-    const TTD_KEY = "skb_ttd_url", STEMPEL_KEY = "skb_stempel_url", NIP_KEY = "skb_nip_kepala", SESSION_KEY = "skb_session_user";
-    const ALAMAT_KOP_KEY = "skb_alamat_kop", KONTAK_KOP_KEY = "skb_kontak_kop";
-    const DEFAULT_ALAMAT_KOP = "Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat";
-    const DEFAULT_KONTAK_KOP = "Kode Pos 78912 • Email: skb.mempawah@gmail.com";
+    const TTD_KEY = "skb_ttd_url", STEMPEL_KEY = "skb_stempel_url", SESSION_KEY = "skb_session_user";
+    const KOP_KEYS = {
+      b1: "skb_kop_b1", b2: "skb_kop_b2", b3: "skb_kop_b3",
+      alamat: "skb_alamat_kop", kontak: "skb_kontak_kop"
+    };
+    const DEFAULT_KOP = {
+      b1: "Pemerintah Kabupaten Mempawah",
+      b2: "Dinas Pendidikan, Pemuda, Olahraga dan Pariwisata",
+      b3: "UPTD SPNF SKB Kabupaten Mempawah",
+      alamat: "Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat",
+      kontak: "Kode Pos 78912 • Email: skb.mempawah@gmail.com"
+    };
 
     let state = { masuk: [], keluar: [], users: [], logs: [] };
     let drawing = false, currentSuratId = "", realtimeDraftId = "", currentVerifyStatus = "Menunggu Verifikasi Kepala", autoSaveTimer = null, syncIntervalId = null;
@@ -483,13 +517,77 @@
     const normalizeDateOnly = (val) => { if (!val) return ""; const s = String(val).trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10); const d = new Date(s); return isNaN(d) ? "" : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const formatIndoDate = (str) => { const n = normalizeDateOnly(str); if (!n) return "-"; const m = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]; const d = new Date(n+"T00:00:00"); return isNaN(d) ? str : `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`; };
 
-    function applyKopInfo(alamat, kontak) {
-      const a = (alamat ?? localStorage.getItem(ALAMAT_KOP_KEY) ?? DEFAULT_ALAMAT_KOP).trim() || DEFAULT_ALAMAT_KOP;
-      const k = (kontak ?? localStorage.getItem(KONTAK_KOP_KEY) ?? DEFAULT_KONTAK_KOP).trim();
-      localStorage.setItem(ALAMAT_KOP_KEY, a);
-      localStorage.setItem(KONTAK_KOP_KEY, k);
-      if ($("pvKopAlamat")) $("pvKopAlamat").textContent = a;
-      if ($("pvKopKontak")) { $("pvKopKontak").textContent = k; $("pvKopKontak").classList.toggle("hidden", !k); }
+    function getKopData() {
+      return {
+        b1: (localStorage.getItem(KOP_KEYS.b1) ?? DEFAULT_KOP.b1).trim() || DEFAULT_KOP.b1,
+        b2: (localStorage.getItem(KOP_KEYS.b2) ?? DEFAULT_KOP.b2).trim() || DEFAULT_KOP.b2,
+        b3: (localStorage.getItem(KOP_KEYS.b3) ?? DEFAULT_KOP.b3).trim() || DEFAULT_KOP.b3,
+        alamat: (localStorage.getItem(KOP_KEYS.alamat) ?? DEFAULT_KOP.alamat).trim() || DEFAULT_KOP.alamat,
+        kontak: (localStorage.getItem(KOP_KEYS.kontak) ?? DEFAULT_KOP.kontak).trim()
+      };
+    }
+
+    function applyKopInfo(override = {}) {
+      const k = {
+        b1: override.b1 !== undefined ? String(override.b1).trim() : (localStorage.getItem(KOP_KEYS.b1) ?? DEFAULT_KOP.b1),
+        b2: override.b2 !== undefined ? String(override.b2).trim() : (localStorage.getItem(KOP_KEYS.b2) ?? DEFAULT_KOP.b2),
+        b3: override.b3 !== undefined ? String(override.b3).trim() : (localStorage.getItem(KOP_KEYS.b3) ?? DEFAULT_KOP.b3),
+        alamat: override.alamat !== undefined ? String(override.alamat).trim() : (localStorage.getItem(KOP_KEYS.alamat) ?? DEFAULT_KOP.alamat),
+        kontak: override.kontak !== undefined ? String(override.kontak).trim() : (localStorage.getItem(KOP_KEYS.kontak) ?? DEFAULT_KOP.kontak)
+      };
+      localStorage.setItem(KOP_KEYS.b1, k.b1 || DEFAULT_KOP.b1);
+      localStorage.setItem(KOP_KEYS.b2, k.b2 || DEFAULT_KOP.b2);
+      localStorage.setItem(KOP_KEYS.b3, k.b3 || DEFAULT_KOP.b3);
+      localStorage.setItem(KOP_KEYS.alamat, k.alamat || DEFAULT_KOP.alamat);
+      localStorage.setItem(KOP_KEYS.kontak, k.kontak);
+
+      const cur = getKopData();
+      if ($("pvKopBaris1")) $("pvKopBaris1").textContent = cur.b1;
+      if ($("pvKopBaris2")) $("pvKopBaris2").textContent = cur.b2;
+      if ($("pvKopBaris3")) $("pvKopBaris3").textContent = cur.b3;
+      if ($("pvKopAlamat")) $("pvKopAlamat").textContent = cur.alamat;
+      if ($("pvKopKontak")) { $("pvKopKontak").textContent = cur.kontak; $("pvKopKontak").classList.toggle("hidden", !cur.kontak); }
+
+      [["kopBaris1", cur.b1], ["kopBaris2", cur.b2], ["kopBaris3", cur.b3], ["kopAlamat", cur.alamat], ["kopKontak", cur.kontak],
+       ["setKopBaris1", cur.b1], ["setKopBaris2", cur.b2], ["setKopBaris3", cur.b3], ["setAlamatKop", cur.alamat], ["setKontakKop", cur.kontak]
+      ].forEach(([id, val]) => { if ($(id) && document.activeElement !== $(id)) $(id).value = val; });
+    }
+
+    function toggleQuickKopEditor() {
+      $("quickKopPanel").classList.toggle("hidden");
+      applyKopInfo();
+    }
+
+    function applyKopFromInputs() {
+      const inQuick = document.activeElement?.id?.startsWith("kop");
+      applyKopInfo({
+        b1: (inQuick ? $("kopBaris1")?.value : $("setKopBaris1")?.value),
+        b2: (inQuick ? $("kopBaris2")?.value : $("setKopBaris2")?.value),
+        b3: (inQuick ? $("kopBaris3")?.value : $("setKopBaris3")?.value),
+        alamat: (inQuick ? $("kopAlamat")?.value : $("setAlamatKop")?.value),
+        kontak: (inQuick ? $("kopKontak")?.value : $("setKontakKop")?.value)
+      });
+    }
+
+    function resetKopDefault() {
+      Object.values(KOP_KEYS).forEach(key => localStorage.removeItem(key));
+      applyKopInfo(DEFAULT_KOP);
+    }
+
+    async function syncKopToDrive() {
+      applyKopFromInputs();
+      const url = getApiUrl();
+      if (!url) return alert("Kop tersimpan di browser. Atur URL Apps Script di Pengaturan untuk sinkron ke Drive.");
+      const cur = getKopData();
+      const j = await (await fetch(url, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "saveKopSettings",
+          kopBaris1: cur.b1, kopBaris2: cur.b2, kopBaris3: cur.b3,
+          alamatKop: cur.alamat, kontakKop: cur.kontak
+        })
+      })).json();
+      alert(j.status === "success" ? "Kop surat tersimpan ke Google Sheets." : (j.message || "Gagal menyimpan kop."));
     }
 
     function openPublicVerifyModal(prefill="") { if (prefill) $("pubVerifyInput").value = prefill; $("publicVerifyModal").classList.remove("hidden"); if ($("pubVerifyInput").value.trim()) checkPublicVerify(); }
@@ -597,28 +695,32 @@
     }
 
     function openSettings(){
-      $("apiUrlInput").value=getApiUrl();
-      $("setAlamatKop").value=localStorage.getItem(ALAMAT_KOP_KEY)||DEFAULT_ALAMAT_KOP;
-      $("setKontakKop").value=localStorage.getItem(KONTAK_KOP_KEY)||DEFAULT_KONTAK_KOP;
-      $("urlLogoKab").value=localStorage.getItem(LOGO_KAB_KEY)||"";
-      $("urlLogoSkb").value=localStorage.getItem(LOGO_SKB_KEY)||"";
+      $("apiUrlInput").value = getApiUrl();
+      applyKopInfo();
+      $("urlLogoKab").value = localStorage.getItem(LOGO_KAB_KEY) || "";
+      $("urlLogoSkb").value = localStorage.getItem(LOGO_SKB_KEY) || "";
       $("settingsModal").classList.remove("hidden");
     }
     function closeSettings(){ $("settingsModal").classList.add("hidden"); }
     async function saveSettings(){
-      const url=$("apiUrlInput").value.trim(); if(url) localStorage.setItem(API_KEY,url);
-      const alamatKop=$("setAlamatKop").value.trim()||DEFAULT_ALAMAT_KOP;
-      const kontakKop=$("setKontakKop").value.trim();
-      applyKopInfo(alamatKop, kontakKop);
-      const fk=$("fileLogoKab").files[0], fs=$("fileLogoSkb").files[0], uk=$("urlLogoKab").value.trim(), us=$("urlLogoSkb").value.trim();
-      if(url){
-        await fetch(url,{method:"POST",body:JSON.stringify({action:"saveKopSettings",alamatKop,kontakKop})});
-        if(fk||uk){const p={action:"saveLogo",key:"logoKab",logoUrl:uk};if(fk){p.fileData=await fileToBase64(fk);p.fileName=fk.name;p.fileMime=fk.type;}const j=await(await fetch(url,{method:"POST",body:JSON.stringify(p)})).json();if(j.url)applyLogos(j.url,null);}
-        if(fs||us){const p={action:"saveLogo",key:"logoSkb",logoUrl:us};if(fs){p.fileData=await fileToBase64(fs);p.fileName=fs.name;p.fileMime=fs.type;}const j=await(await fetch(url,{method:"POST",body:JSON.stringify(p)})).json();if(j.url)applyLogos(null,j.url);}
+      const url = $("apiUrlInput").value.trim(); if (url) localStorage.setItem(API_KEY, url);
+      const kop = {
+        b1: $("setKopBaris1").value.trim() || DEFAULT_KOP.b1,
+        b2: $("setKopBaris2").value.trim() || DEFAULT_KOP.b2,
+        b3: $("setKopBaris3").value.trim() || DEFAULT_KOP.b3,
+        alamat: $("setAlamatKop").value.trim() || DEFAULT_KOP.alamat,
+        kontak: $("setKontakKop").value.trim()
+      };
+      applyKopInfo(kop);
+      const fk = $("fileLogoKab").files[0], fs = $("fileLogoSkb").files[0], uk = $("urlLogoKab").value.trim(), us = $("urlLogoSkb").value.trim();
+      if (url) {
+        await fetch(url, { method: "POST", body: JSON.stringify({ action: "saveKopSettings", kopBaris1: kop.b1, kopBaris2: kop.b2, kopBaris3: kop.b3, alamatKop: kop.alamat, kontakKop: kop.kontak }) });
+        if (fk || uk) { const p = { action: "saveLogo", key: "logoKab", logoUrl: uk }; if (fk) { p.fileData = await fileToBase64(fk); p.fileName = fk.name; p.fileMime = fk.type; } const j = await (await fetch(url, { method: "POST", body: JSON.stringify(p) })).json(); if (j.url) applyLogos(j.url, null); }
+        if (fs || us) { const p = { action: "saveLogo", key: "logoSkb", logoUrl: us }; if (fs) { p.fileData = await fileToBase64(fs); p.fileName = fs.name; p.fileMime = fs.type; } const j = await (await fetch(url, { method: "POST", body: JSON.stringify(p) })).json(); if (j.url) applyLogos(null, j.url); }
         loadAllData();
       } else {
-        if(uk)applyLogos(uk,null);
-        if(us)applyLogos(null,us);
+        if (uk) applyLogos(uk, null);
+        if (us) applyLogos(null, us);
       }
       closeSettings();
     }
@@ -637,7 +739,7 @@
     function showApp(){
       const u=getUser(); if(!u)return; const isAdmin=u.role==="Admin";
       $("loginScreen").classList.add("hidden"); $("appScreen").classList.remove("hidden");
-      $("userBadge").textContent=`${u.nama} (${u.role}) — SKB Mempawah`;
+      $("userBadge").textContent=`${u.nama} (${u.role}) — UPTD SPNF SKB Kabupaten Mempawah`;
       $("tab-logs").classList.toggle("hidden",!isAdmin); $("addUserCard").classList.toggle("hidden",!isAdmin);
       if(getApiUrl())loadAllData();
       if(syncIntervalId)clearInterval(syncIntervalId);
@@ -681,10 +783,10 @@
     function syncEditorToInput(){ $("skIsi").value=$("skIsiEditor").innerHTML; triggerRealtimePreview(); }
 
     const EDUCATION_TEMPLATES = {
-      tugas_diklat:{jenis:"Tugas",perihal:"Bimbingan Teknis / Tugas Kedinasan",dasar:"Program Kerja SKB Mempawah.",nama:"Basirin",jabatan:"Tutor",lembaga:"PKBM Syaikhona",untuk:"Melaksanakan tugas kedinasan.",hari:"Selasa s.d. Jumat",tglKegiatan:"1 s.d. 4 Desember 2026",tempat:"Kabupaten Mempawah"},
+      tugas_diklat:{jenis:"Tugas",perihal:"Bimbingan Teknis / Tugas Kedinasan",dasar:"Program Kerja UPTD SPNF SKB Kabupaten Mempawah.",nama:"Basirin",jabatan:"Tutor",lembaga:"PKBM Syaikhona",untuk:"Melaksanakan tugas kedinasan.",hari:"Selasa s.d. Jumat",tglKegiatan:"1 s.d. 4 Desember 2026",tempat:"Kabupaten Mempawah"},
       ket_aktif:{jenis:"Keterangan",perihal:"Surat Keterangan Aktif",html:`<p>Yang bertanda tangan di bawah ini menerangkan bahwa:</p><div class="colon-row"><div class="colon-label">Nama</div><div class="colon-sep">:</div><div class="colon-val">xxxxxx</div></div><div class="colon-row"><div class="colon-label">Jabatan</div><div class="colon-sep">:</div><div class="colon-val">Tutor / Warga Belajar</div></div>`},
       undangan_rapat:{jenis:"Undangan",tujuan:"Pendidik & Wali Warga Belajar",perihal:"Undangan Rapat Koordinasi",html:`<p>Dengan hormat, mengundang Bapak/Ibu untuk hadir pada rapat koordinasi.</p>`},
-      nota_dinas:{jenis:"Umum",tujuan:"Kasubbag TU",perihal:"Nota Dinas Internal",html:`<div class="colon-row"><div class="colon-label">Dari</div><div class="colon-sep">:</div><div class="colon-val">Kepala SKB</div></div><p>Mohon kelengkapan administrasi segera ditindaklanjuti.</p>`},
+      nota_dinas:{jenis:"Umum",tujuan:"Kasubbag TU",perihal:"Nota Dinas Internal",html:`<div class="colon-row"><div class="colon-label">Dari</div><div class="colon-sep">:</div><div class="colon-val">Kepala UPTD SPNF SKB</div></div><p>Mohon kelengkapan administrasi segera ditindaklanjuti.</p>`},
       pengantar:{jenis:"Umum",tujuan:"Dinas Pendidikan Kab. Mempawah",perihal:"Pengantar Berkas",html:`<p>Bersama ini kami sampaikan berkas kedinasan untuk diperiksa.</p>`}
     };
     function applyEducationTemplate(){
@@ -734,7 +836,10 @@
           $("statMasuk").textContent=state.masuk.length; $("statKeluar").textContent=state.keluar.length; $("statStatus").textContent="Terhubung Real-time";
           if(j.settings){
             applyLogos(j.settings.logoKab,j.settings.logoSkb);
-            applyKopInfo(j.settings.alamatKop,j.settings.kontakKop);
+            applyKopInfo({
+              b1: j.settings.kopBaris1, b2: j.settings.kopBaris2, b3: j.settings.kopBaris3,
+              alamat: j.settings.alamatKop, kontak: j.settings.kontakKop
+            });
             if(j.settings.ttdKepala){applyTtd(j.settings.ttdKepala);setTtdStatus("TTD Global aktif dari Drive","text-emerald-700");}
             if(j.settings.stempel)applyStempel(j.settings.stempel);
           }
