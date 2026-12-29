@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-Surat | UPTD SPNF SKB Kabupaten Mempawah</title>
+  <title>E-Surat | SKB Mempawah</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -77,7 +77,7 @@
           </div>
         </div>
         <h1 class="text-2xl font-bold tracking-wide">E-SURAT</h1>
-        <p class="text-blue-200 font-medium text-sm mt-1">UPTD SPNF SKB Kabupaten Mempawah</p>
+        <p class="text-blue-200 font-medium text-sm mt-1">SKB Mempawah</p>
 
         <button type="button" onclick="openPublicVerifyModal()" class="btn-verify-glow mt-7 w-full max-w-xs text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2.5">
           <span class="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center"><i class="fa-solid fa-shield-check"></i></span>
@@ -111,7 +111,7 @@
       <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-lg font-bold leading-tight">E-SURAT SKB MEMPAWAH</h1>
-          <p id="userBadge" class="text-xs text-blue-200">UPTD SPNF SKB Kabupaten Mempawah</p>
+          <p id="userBadge" class="text-xs text-blue-200">SKB Mempawah</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openPublicVerifyModal()" class="btn-verify-glow px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-shield-check"></i> Verifikasi Keaslian Surat</button>
@@ -261,7 +261,7 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan Penandatangan</label><input type="text" id="skPenandatangan" value="Kepala UPTD SPNF SKB Kabupaten Mempawah" oninput="triggerRealtimePreview()" required class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan Penandatangan</label><input type="text" id="skPenandatangan" value="Kepala SKB Mempawah" oninput="triggerRealtimePreview()" required class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">NIP Kepala / Pejabat</label><input type="text" id="skNip" oninput="triggerRealtimePreview()" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pejabat</label><input type="text" id="stNamaPejabat" oninput="triggerRealtimePreview()" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Pangkat / Golongan</label><input type="text" id="stPangkat" oninput="triggerRealtimePreview()" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
@@ -315,7 +315,7 @@
                 <div class="text-center flex-1 leading-tight">
                   <p id="pvKopBaris1" class="text-[11px] font-bold uppercase">Pemerintah Kabupaten Mempawah</p>
                   <p id="pvKopBaris2" class="text-[12px] font-bold uppercase">Dinas Pendidikan, Pemuda, Olahraga dan Pariwisata</p>
-                  <p id="pvKopBaris3" class="text-[15px] font-bold uppercase">UPTD SPNF SKB Kabupaten Mempawah</p>
+                  <p id="pvKopBaris3" class="text-[15px] font-bold uppercase">SKB Mempawah</p>
                   <p id="pvKopAlamat" class="text-[10.5px] mt-0.5">Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat</p>
                   <p id="pvKopKontak" class="text-[9.5px] text-slate-700">Kode Pos 78912 • Email: skb.mempawah@gmail.com</p>
                 </div>
@@ -331,7 +331,7 @@
                 <div id="pvIsi" class="text-justify mb-8 min-h-[120px]"></div>
                 <div class="flex justify-end">
                   <div class="w-72 text-center">
-                    <p id="pvPenandatangan" class="font-bold">Kepala UPTD SPNF SKB Kabupaten Mempawah</p>
+                    <p id="pvPenandatangan" class="font-bold">Kepala SKB Mempawah</p>
                     <div class="relative h-24 flex items-center justify-center my-1">
                       <img id="pvStempelStandar" src="" alt="Stempel" class="hidden absolute left-2 top-1 w-24 h-24 object-contain opacity-80 mix-blend-multiply pointer-events-none" />
                       <img id="pvTtdStandar" src="" alt="TTD" class="relative z-10 max-h-20 object-contain hidden" />
@@ -354,7 +354,7 @@
                 <div class="flex justify-end mt-6">
                   <div class="w-80 text-left text-[13px]">
                     <p>Ditetapkan di Mempawah</p><p class="mb-2">Pada tanggal <span id="pvTanggalTengah">-</span></p>
-                    <p id="pvPenandatanganTengah" class="mb-1">Kepala UPTD SPNF SKB Kabupaten Mempawah,</p>
+                    <p id="pvPenandatanganTengah" class="mb-1">Kepala SKB Mempawah,</p>
                     <div class="relative h-20 flex items-center justify-start my-1">
                       <img id="pvStempelTengah" src="" alt="Stempel" class="hidden absolute left-0 top-0 w-20 h-20 object-contain opacity-80 mix-blend-multiply pointer-events-none" />
                       <img id="pvTtdTengah" src="" alt="TTD" class="relative z-10 max-h-16 object-contain hidden" />
@@ -506,7 +506,7 @@
     const DEFAULT_KOP = {
       b1: "Pemerintah Kabupaten Mempawah",
       b2: "Dinas Pendidikan, Pemuda, Olahraga dan Pariwisata",
-      b3: "UPTD SPNF SKB Kabupaten Mempawah",
+      b3: "SKB Mempawah",
       alamat: "Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat",
       kontak: "Kode Pos 78912 • Email: skb.mempawah@gmail.com"
     };
@@ -731,7 +731,7 @@
     function showApp(){
       const u = getUser(); if (!u) return;
       $("loginScreen").classList.add("hidden"); $("appScreen").classList.remove("hidden");
-      $("userBadge").textContent = `${u.nama} (${u.role}) — UPTD SPNF SKB Kabupaten Mempawah`;
+      $("userBadge").textContent = `${u.nama} (${u.role}) — SKB Mempawah`;
       applyRoleAccess();
       const perm = getRolePerm();
       const activeTab = document.querySelector(".tab-view:not(.hidden)")?.id?.replace("view-", "");
@@ -762,7 +762,7 @@
     function syncEditorToInput(){ $("skIsi").value=$("skIsiEditor").innerHTML; triggerRealtimePreview(); }
 
     const EDUCATION_TEMPLATES = {
-      tugas_diklat:{jenis:"Tugas",perihal:"Bimbingan Teknis / Tugas Kedinasan",dasar:"Program Kerja UPTD SPNF SKB Kabupaten Mempawah.",nama:"Basirin",jabatan:"Tutor",lembaga:"PKBM Syaikhona",untuk:"Melaksanakan tugas kedinasan.",hari:"Selasa s.d. Jumat",tglKegiatan:"1 s.d. 4 Desember 2026",tempat:"Kabupaten Mempawah"},
+      tugas_diklat:{jenis:"Tugas",perihal:"Bimbingan Teknis / Tugas Kedinasan",dasar:"Program Kerja SKB Mempawah.",nama:"Basirin",jabatan:"Tutor",lembaga:"PKBM Syaikhona",untuk:"Melaksanakan tugas kedinasan.",hari:"Selasa s.d. Jumat",tglKegiatan:"1 s.d. 4 Desember 2026",tempat:"Kabupaten Mempawah"},
       ket_aktif:{jenis:"Keterangan",perihal:"Surat Keterangan Aktif",html:`<p>Yang bertanda tangan di bawah ini menerangkan bahwa:</p><div class="colon-row"><div class="colon-label">Nama</div><div class="colon-sep">:</div><div class="colon-val">xxxxxx</div></div>`},
       undangan_rapat:{jenis:"Undangan",tujuan:"Pendidik & Wali Warga Belajar",perihal:"Undangan Rapat Koordinasi",html:`<p>Dengan hormat, mengundang Bapak/Ibu untuk hadir pada rapat koordinasi.</p>`},
       nota_dinas:{jenis:"Umum",tujuan:"Kasubbag TU",perihal:"Nota Dinas Internal",html:`<p>Mohon kelengkapan administrasi segera ditindaklanjuti.</p>`},
