@@ -141,7 +141,7 @@
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-200 flex items-center justify-between"><div><p class="text-[11px] font-semibold text-emerald-700 uppercase">Disetujui</p><h3 id="verifDisetujui" class="text-2xl font-bold text-emerald-800 mt-0.5">0</h3></div><i class="fa-solid fa-circle-check text-emerald-600 text-2xl"></i></div>
-          <div class="bg-white p-4 rounded-xl shadow-sm border border-amber-200 flex items-center justify-between"><div><p class="text-[11px] font-semibold text-amber-700 uppercase">Menunggu</p><h3 id="verifMenunggu" class="text-2xl font-bold text-amber-800 mt-0.5">0</h3></div><i class="fa-solid fa-clock text-amber-500 text-2xl"></i></div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-amber-200 flex items-center justify-between"><div><p class="text-[11px] font-semibold text-amber-700 uppercase">Menunggu / Dicek</p><h3 id="verifMenunggu" class="text-2xl font-bold text-amber-800 mt-0.5">0</h3></div><i class="fa-solid fa-clock text-amber-500 text-2xl"></i></div>
           <div class="bg-white p-4 rounded-xl shadow-sm border border-blue-200 flex items-center justify-between"><div><p class="text-[11px] font-semibold text-blue-700 uppercase">Revisi</p><h3 id="verifRevisi" class="text-2xl font-bold text-blue-800 mt-0.5">0</h3></div><i class="fa-solid fa-pen-ruler text-blue-700 text-2xl"></i></div>
           <div class="bg-white p-4 rounded-xl shadow-sm border border-red-200 flex items-center justify-between"><div><p class="text-[11px] font-semibold text-red-700 uppercase">Ditolak</p><h3 id="verifDitolak" class="text-2xl font-bold text-red-800 mt-0.5">0</h3></div><i class="fa-solid fa-circle-xmark text-red-600 text-2xl"></i></div>
         </div>
@@ -298,11 +298,12 @@
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <select id="paperSize" onchange="applyPaperSize()" class="border rounded-lg px-3 py-2 text-sm bg-white font-semibold"><option value="A4">Kertas A4</option><option value="F4">Kertas F4</option></select>
                 <button type="submit" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white py-2.5 px-4 rounded-lg text-sm font-semibold">Simpan ke Drive</button>
-                <button type="button" id="btnVerifySurat" onclick="openVerifyModal()" class="hidden bg-amber-600 hover:bg-amber-700 text-white py-2.5 px-4 rounded-lg text-sm font-semibold">Verifikasi Kepala</button>
-                <button type="button" id="btnPrintSurat" onclick="printVerifiedSurat()" class="bg-slate-400 text-white py-2.5 px-4 rounded-lg text-sm font-semibold cursor-not-allowed" title="Menunggu verifikasi Kepala SKB">Cetak / PDF</button>
-                <button type="button" id="btnPublishSurat" onclick="publishVerifiedSurat()" class="bg-teal-700 hover:bg-teal-800 text-white py-2.5 px-4 rounded-lg text-sm font-semibold"><i class="fa-solid fa-globe mr-1"></i> Publikasi</button>
+                <button type="button" id="btnVerifySurat" onclick="openVerifyModal()" class="hidden bg-amber-600 hover:bg-amber-700 text-white py-2.5 px-4 rounded-lg text-sm font-semibold">Cek &amp; Verifikasi</button>
+                <button type="button" id="btnPrintSurat" onclick="printVerifiedSurat()" class="bg-slate-400 text-white py-2.5 px-4 rounded-lg text-sm font-semibold cursor-not-allowed" title="Menunggu cek & verifikasi Kepala SKB">Cetak / PDF</button>
+                <button type="button" id="btnPublishSurat" onclick="publishVerifiedSurat()" class="bg-slate-300 text-slate-600 py-2.5 px-4 rounded-lg text-sm font-semibold cursor-not-allowed" title="Publikasi terkunci sebelum disetujui Kepala SKB"><i class="fa-solid fa-globe mr-1"></i> Publikasi</button>
               </div>
-              <p id="verifyStatusText" class="text-xs font-semibold text-amber-700">Status: Menunggu Verifikasi Kepala (Belum sah untuk cetak/publikasi)</p>
+              <p id="verifyStatusText" class="text-xs font-semibold text-amber-700">Status: Menunggu Dicek &amp; Diverifikasi Kepala SKB</p>
+              <p id="checkAuditText" class="text-[11px] text-slate-500">Jejak cek Kepala: Belum dicek</p>
             </form>
           </div>
 
@@ -315,7 +316,7 @@
                 <div class="text-center flex-1 leading-tight">
                   <p id="pvKopBaris1" class="text-[11px] font-bold uppercase">Pemerintah Kabupaten Mempawah</p>
                   <p id="pvKopBaris2" class="text-[12px] font-bold uppercase">Dinas Pendidikan, Pemuda, Olahraga dan Pariwisata</p>
-                  <p id="pvKopBaris3" class="text-[15px] font-bold uppercase">SKB Mempawah</p>
+                  <p id="pvKopBaris3" class="text-[15px] font-bold uppercase">Sanggar Kegiatan Belajar Mempawah</p>
                   <p id="pvKopAlamat" class="text-[10.5px] mt-0.5">Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat</p>
                   <p id="pvKopKontak" class="text-[9.5px] text-slate-700">Kode Pos 78912 • Email: skb.mempawah@gmail.com</p>
                 </div>
@@ -366,7 +367,7 @@
 
               <div class="flex items-center gap-3 mt-6 pt-3 border-t border-slate-300">
                 <div id="pvQrCode" class="w-16 h-16 flex-shrink-0"></div>
-                <div class="text-[9.5px] font-sans text-slate-600 leading-tight"><p id="pvQrLabel" class="font-bold text-amber-700">DRAFT — Menunggu Verifikasi Kepala SKB</p><p id="pvQrUrl" class="font-mono break-all text-[8.5px]">-</p></div>
+                <div class="text-[9.5px] font-sans text-slate-600 leading-tight"><p id="pvQrLabel" class="font-bold text-amber-700">DRAFT — Belum Sah untuk Publikasi</p><p id="pvQrUrl" class="font-mono break-all text-[8.5px]">-</p></div>
               </div>
             </div>
           </div>
@@ -488,14 +489,18 @@
     </div>
   </div>
 
-  <!-- MODAL VERIFIKASI KEPALA -->
+  <!-- MODAL CEK & VERIFIKASI KEPALA -->
   <div id="verifyModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">Verifikasi Legalitas Kepala SKB</h3><button onclick="closeVerifyModal()"><i class="fa-solid fa-xmark"></i></button></div>
-      <div class="bg-slate-50 border rounded-lg p-3 text-xs space-y-1"><p><b>No:</b> <span id="vNomor">-</span></p><p><b>Perihal:</b> <span id="vPerihal">-</span></p></div>
+      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">Cek &amp; Verifikasi Legalitas Kepala SKB</h3><button onclick="closeVerifyModal()"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="bg-slate-50 border rounded-lg p-3 text-xs space-y-1">
+        <p><b>No:</b> <span id="vNomor">-</span></p>
+        <p><b>Perihal:</b> <span id="vPerihal">-</span></p>
+        <p id="vCheckInfo" class="text-emerald-700 font-semibold">Status Cek: Menunggu</p>
+      </div>
       <select id="vStatus" class="w-full border rounded-lg px-3 py-2 text-sm"><option value="Disetujui">Disetujui &amp; Sah Cetak/Publikasi</option><option value="Revisi">Perlu Revisi</option><option value="Ditolak">Ditolak</option></select>
       <textarea id="vCatatan" rows="3" placeholder="Catatan verifikasi..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
-      <div class="flex justify-end gap-2"><button onclick="closeVerifyModal()" class="px-4 py-2 text-sm">Batal</button><button onclick="saveVerification(false)" class="px-4 py-2 text-sm bg-blue-900 text-white rounded-lg font-semibold">Simpan</button><button onclick="saveVerification(true)" class="px-4 py-2 text-sm bg-emerald-600 text-white rounded-lg font-semibold">Setujui &amp; Cetak</button></div>
+      <div class="flex justify-end gap-2"><button onclick="closeVerifyModal()" class="px-4 py-2 text-sm">Batal</button><button onclick="saveVerification(false)" class="px-4 py-2 text-sm bg-blue-900 text-white rounded-lg font-semibold">Simpan Verifikasi</button><button onclick="saveVerification(true)" class="px-4 py-2 text-sm bg-emerald-600 text-white rounded-lg font-semibold">Setujui &amp; Cetak</button></div>
     </div>
   </div>
 
@@ -519,14 +524,16 @@
     };
 
     let state = { masuk: [], keluar: [], users: [], logs: [] };
-    let drawing = false, currentSuratId = "", realtimeDraftId = "", currentVerifyStatus = "Menunggu Verifikasi Kepala", autoSaveTimer = null, syncIntervalId = null;
+    let drawing = false, currentSuratId = "", realtimeDraftId = "", currentVerifyStatus = "Menunggu Verifikasi Kepala", currentCheckedBy = "", currentCheckedAt = "", autoSaveTimer = null, syncIntervalId = null;
     let monthlyMailChartInstance = null, verificationChartInstance = null, rawUploadedTtdDataUrl = "";
 
     const $ = (id) => document.getElementById(id);
     const getApiUrl = () => localStorage.getItem(API_KEY) || "";
     const getUser = () => JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
     const getRolePerm = () => ROLE_PERMISSIONS[getUser()?.role] || ROLE_PERMISSIONS["Pembuat Surat"];
-    const isVerifiedApproved = (st = currentVerifyStatus) => String(st || "").toLowerCase() === "disetujui";
+    const parseExtra = (raw) => { try { const o = JSON.parse(raw || "{}"); return (o && typeof o === "object") ? o : {}; } catch (_) { return {}; } };
+    const isSuratApproved = (st = currentVerifyStatus, checkedBy = currentCheckedBy) =>
+      String(st || "").toLowerCase() === "disetujui" && Boolean(String(checkedBy || "").trim());
     const escapeHtml = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const normalizeDateOnly = (val) => { if (!val) return ""; const s = String(val).trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10); const d = new Date(s); return isNaN(d) ? "" : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const formatIndoDate = (str) => { const n = normalizeDateOnly(str); if (!n) return "-"; const m = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]; const d = new Date(n+"T00:00:00"); return isNaN(d) ? str : `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`; };
@@ -547,20 +554,27 @@
     }
 
     function syncVerificationGates() {
-      const approved = isVerifiedApproved();
-      const perm = getRolePerm();
+      const approved = isSuratApproved();
+      const checked = Boolean(String(currentCheckedBy || "").trim());
       $("draftWatermark")?.classList.toggle("hidden", approved);
+
+      $("checkAuditText").textContent = checked
+        ? `Jejak cek Kepala: Sudah dicek oleh ${currentCheckedBy}`
+        : "Jejak cek Kepala: Belum dicek / dilihat Kepala SKB";
+
       $("verifyStatusText").className = approved ? "text-xs font-semibold text-emerald-700" : "text-xs font-semibold text-amber-700";
       $("verifyStatusText").textContent = approved
         ? "Status: Disetujui Kepala SKB (Sah dicetak & dipublikasikan)"
-        : `Status: ${currentVerifyStatus} (Wajib verifikasi Kepala SKB sebelum cetak/publikasi)`;
+        : (!checked
+            ? "Status: Menunggu Dicek & Dilihat Kepala SKB (Terkunci)"
+            : `Status: ${currentVerifyStatus} (Menunggu persetujuan akhir Kepala SKB)`);
 
       const btnPrint = $("btnPrintSurat");
       if (btnPrint) {
         btnPrint.className = approved
           ? "bg-slate-800 hover:bg-slate-700 text-white py-2.5 px-4 rounded-lg text-sm font-semibold"
           : "bg-slate-400 text-white py-2.5 px-4 rounded-lg text-sm font-semibold cursor-not-allowed";
-        btnPrint.title = approved ? "Cetak / PDF" : "Menunggu verifikasi Kepala SKB";
+        btnPrint.title = approved ? "Cetak / PDF" : "Harus dicek & diverifikasi Kepala SKB terlebih dahulu";
       }
 
       const btnPub = $("btnPublishSurat");
@@ -568,7 +582,7 @@
         btnPub.className = approved
           ? "bg-teal-700 hover:bg-teal-800 text-white py-2.5 px-4 rounded-lg text-sm font-semibold"
           : "bg-slate-300 text-slate-600 py-2.5 px-4 rounded-lg text-sm font-semibold cursor-not-allowed";
-        btnPub.title = approved ? "Publikasikan verifikasi surat" : "Publikasi terkunci sebelum disetujui Kepala SKB";
+        btnPub.title = approved ? "Publikasikan verifikasi surat" : "Publikasi terkunci sebelum dicek & disetujui Kepala SKB";
       }
 
       if ($("pvQrLabel")) {
@@ -579,9 +593,8 @@
         const no = $("skNomor")?.value || "-";
         $("pvQrUrl").textContent = approved
           ? `${location.href.replace(/[^/]*$/,"verifikasi.html")}?token=${encodeURIComponent(currentSuratId || no)}`
-          : "Terkunci sampai berstatus Disetujui";
+          : "Terkunci sampai dicek & disetujui Kepala SKB";
       }
-      if (!perm.verify && $("vStatus")) $("vStatus").value = "Disetujui";
     }
 
     function getKopData() {
@@ -642,7 +655,7 @@
         const j = await (await fetch(`${url}?action=verify&query=${encodeURIComponent(q)}`)).json();
         if (j.status !== "success") { out.innerHTML = `<span class="text-red-700 font-semibold"><i class="fa-solid fa-circle-xmark mr-1"></i> ${escapeHtml(j.message || "Surat tidak sah / belum diverifikasi")}</span>`; return; }
         const s = j.surat;
-        out.innerHTML = `<div class="text-emerald-700 font-bold text-sm"><i class="fa-solid fa-circle-check mr-1"></i> ${escapeHtml(s.statusVerifikasi)}</div><div><b>Nomor:</b> ${escapeHtml(s.noSurat)}</div><div><b>Jenis &amp; Tanggal:</b> ${escapeHtml(s.jenis)} (${escapeHtml(s.tglSurat)})</div><div><b>Tujuan:</b> ${escapeHtml(s.tujuan)}</div><div><b>Perihal:</b> ${escapeHtml(s.perihal)}</div><div><b>Penandatangan:</b> ${escapeHtml(s.penandatangan)}</div>`;
+        out.innerHTML = `<div class="text-emerald-700 font-bold text-sm"><i class="fa-solid fa-circle-check mr-1"></i> ${escapeHtml(s.statusVerifikasi)}</div><div><b>Dicek Kepala:</b> ${escapeHtml(s.checkedBy || "-")}</div><div><b>Nomor:</b> ${escapeHtml(s.noSurat)}</div><div><b>Jenis &amp; Tanggal:</b> ${escapeHtml(s.jenis)} (${escapeHtml(s.tglSurat)})</div><div><b>Tujuan:</b> ${escapeHtml(s.tujuan)}</div><div><b>Perihal:</b> ${escapeHtml(s.perihal)}</div><div><b>Penandatangan:</b> ${escapeHtml(s.penandatangan)}</div>`;
       } catch (_) { out.innerHTML = `<span class="text-red-700 font-semibold">Gagal menghubungi server verifikasi.</span>`; }
     }
 
@@ -772,8 +785,10 @@
     function onJenisChange(){ const isTugas=$("skJenis").value==="Tugas"; $("tugasFields").classList.toggle("hidden",!isTugas); $("standardFields").classList.toggle("hidden",isTugas); fetchAutoNumber(true); updatePreview(); }
 
     function triggerRealtimePreview(){
-      if (isVerifiedApproved() && !["Kepala","Admin"].includes(getUser()?.role || "")) {
+      if (!getRolePerm().verify) {
         currentVerifyStatus = "Menunggu Verifikasi Kepala";
+        currentCheckedBy = "";
+        currentCheckedAt = "";
       }
       updatePreview();
       if (!$("toggleAutoSave")?.checked) return;
@@ -789,7 +804,7 @@
       const extra={dasar:$("stDasar").value,nama:$("stNama").value,jabatan:$("stJabatan").value,lembaga:$("stLembaga").value,untuk:$("stUntuk").value,hari:$("stHari").value,tglKegiatan:$("stTglKegiatan").value,tempat:$("stTempat").value,namaPejabat:$("stNamaPejabat").value,pangkat:$("stPangkat").value};
       const u = getUser() || {};
       const j=await(await fetch(url,{method:"POST",body:JSON.stringify({action:"upsertKeluar",actorRole:u.role||"",id:realtimeDraftId||currentSuratId||"",jenis,tglSurat:$("skTanggal").value,noSurat:$("skNomor").value,tujuan:$("skTujuan").value||extra.nama,perihal:$("skPerihal").value||extra.untuk,isi:$("skIsiEditor").innerHTML,penandatangan:$("skPenandatangan").value,ttdUrl,dibuatOleh:u.username||"",extraJson:JSON.stringify(extra)})})).json();
-      if(j.status==="success"){realtimeDraftId=j.id;currentSuratId=j.id;if(j.statusVerifikasi)currentVerifyStatus=j.statusVerifikasi;syncVerificationGates();$("realtimeStatus").textContent="Tersimpan ke Drive";}
+      if(j.status==="success"){realtimeDraftId=j.id;currentSuratId=j.id;if(j.statusVerifikasi)currentVerifyStatus=j.statusVerifikasi;const ex=parseExtra(j.extraJson);currentCheckedBy=ex.checkedBy||"";currentCheckedAt=ex.checkedAt||"";syncVerificationGates();$("realtimeStatus").textContent="Tersimpan ke Drive";}
     }
 
     function updatePreview(){
@@ -807,7 +822,7 @@
       syncVerificationGates();
       if(typeof QRCode!=="undefined"){
         $("pvQrCode").innerHTML="";
-        if(isVerifiedApproved()){
+        if(isSuratApproved()){
           const u=`${location.href.replace(/[^/]*$/,"verifikasi.html")}?token=${encodeURIComponent(currentSuratId||no)}`;
           new QRCode($("pvQrCode"),{text:u,width:62,height:62});
         } else {
@@ -819,11 +834,30 @@
     function applyPaperSize(){ $("printArea").classList.toggle("paper-f4",$("paperSize").value==="F4"); $("printArea").classList.toggle("paper-a4",$("paperSize").value!=="F4"); }
     function classifyVerifyStatus(r){ const s=String(r||"").toLowerCase(); if(s.includes("setuju")||s.includes("verif"))return"Disetujui"; if(s.includes("revisi"))return"Revisi"; if(s.includes("tolak"))return"Ditolak"; return"Menunggu"; }
 
-    function openVerifyModal(obj=null){
-      if(!getRolePerm().verify) return alert("Hanya Kepala SKB yang berwenang memverifikasi surat.");
+    async function markSuratCheckedByKepala(suratId) {
+      const u = getUser();
+      if (!getRolePerm().verify || !getApiUrl() || !suratId) return;
+      try {
+        const j = await (await fetch(getApiUrl(), {
+          method: "POST",
+          body: JSON.stringify({ action: "markKepalaChecked", id: suratId, actorUsername: u.username, actorNama: u.nama, actorRole: u.role })
+        })).json();
+        if (j.status === "success") {
+          currentCheckedBy = j.checkedBy || u.nama || u.username;
+          currentCheckedAt = j.checkedAt || new Date().toISOString();
+          if (currentVerifyStatus === "Menunggu Verifikasi Kepala") currentVerifyStatus = "Dicek / Dilihat Kepala";
+        }
+      } catch (_) {}
+    }
+
+    async function openVerifyModal(obj=null){
+      if(!getRolePerm().verify) return alert("Hanya Kepala SKB yang berwenang mengecek & memverifikasi surat.");
       if(obj) startEditKeluarByObj(obj);
+      if(currentSuratId && getApiUrl()) await markSuratCheckedByKepala(currentSuratId);
       $("vNomor").textContent=$("skNomor").value||"-";
       $("vPerihal").textContent=$("skPerihal").value||$("stUntuk").value||"-";
+      $("vCheckInfo").textContent = currentCheckedBy ? `Status Cek: Sudah dicek & dilihat oleh ${currentCheckedBy}` : "Status Cek: Menunggu pengecekan Kepala";
+      syncVerificationGates();
       $("verifyModal").classList.remove("hidden");
     }
     function closeVerifyModal(){ $("verifyModal").classList.add("hidden"); }
@@ -832,6 +866,7 @@
       const u = getUser();
       if(!getRolePerm().verify) return alert("Hanya Kepala SKB yang berwenang memverifikasi surat.");
       const status = $("vStatus").value, catatan = $("vCatatan").value.trim();
+      if(status === "Disetujui" && !currentCheckedBy) return alert("Surat harus dicek & dilihat Kepala SKB terlebih dahulu sebelum disetujui.");
       if(getApiUrl() && currentSuratId){
         const j = await (await fetch(getApiUrl(), { method:"POST", body:JSON.stringify({ action:"verifySurat", id:currentSuratId, status, catatan, actorUsername:u?.username||"", actorNama:u?.nama||"", actorRole:u?.role||"" }) })).json();
         if(j.status !== "success") return alert(j.message || "Gagal verifikasi.");
@@ -841,14 +876,14 @@
       syncVerificationGates();
       closeVerifyModal();
       if(printAfter){
-        if(!isVerifiedApproved()) return alert("Surat belum berstatus Disetujui. Tidak dapat dicetak.");
+        if(!isSuratApproved()) return alert("Surat belum sah untuk dicetak.");
         applyPaperSize(); window.print();
       }
     }
 
     function printVerifiedSurat(){
-      if(!isVerifiedApproved()){
-        alert("Surat belum diverifikasi & disetujui oleh Kepala SKB. Cetak/PDF dikunci agar legalitas surat terjaga.");
+      if(!isSuratApproved()){
+        alert("Surat belum dicek & diverifikasi oleh Kepala SKB. Cetak/PDF dikunci agar legalitas surat terjaga.");
         if(getRolePerm().verify) openVerifyModal();
         return;
       }
@@ -856,14 +891,28 @@
     }
 
     function publishVerifiedSurat(){
-      if(!isVerifiedApproved()){
-        alert("Publikasi QR/verifikasi dikunci sampai Kepala SKB menyetujui surat ini.");
+      if(!isSuratApproved()){
+        alert("Publikasi QR/verifikasi dikunci sampai dicek & disetujui Kepala SKB.");
         return;
       }
       const token = currentSuratId || $("skNomor").value;
       const pubUrl = `${location.href.replace(/[^/]*$/,"verifikasi.html")}?token=${encodeURIComponent(token)}`;
       navigator.clipboard?.writeText(pubUrl).catch(()=>{});
       alert("Surat sah & siap dipublikasikan.\nTautan verifikasi:\n" + pubUrl);
+    }
+
+    function printArchiveSurat(obj){
+      startEditKeluarByObj(obj);
+      if(!isSuratApproved()){
+        alert("Surat ini belum dicek & diverifikasi oleh Kepala SKB sehingga belum dapat dicetak.");
+        return;
+      }
+      applyPaperSize(); window.print();
+    }
+
+    function publishArchiveSurat(obj){
+      startEditKeluarByObj(obj);
+      publishVerifiedSurat();
     }
 
     async function loadAllData(){
@@ -890,19 +939,36 @@
       const fk=state.keluar.filter(r=>!kw||JSON.stringify(r).toLowerCase().includes(kw));
       $("tbodyMasuk").innerHTML=fm.map(r=>`<tr class="border-b"><td class="p-2">${r.tglTerima||"-"}</td><td class="p-2">${r.noAgenda||"-"}</td><td class="p-2">${r.noSurat||"-"}</td><td class="p-2">${r.pengirim||"-"}</td><td class="p-2">${r.perihal||"-"}</td><td class="p-2">${r.fileUrl?`<a href="${r.fileUrl}" target="_blank" class="text-blue-700 underline">Lihat</a>`:"-"}</td><td class="p-2">${isAdmin?`<button onclick="deleteItem('masuk','${r.id}')" class="text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>`:"-"}</td></tr>`).join("");
       $("tbodyKeluar").innerHTML=fk.map((r,i)=>{
+        const ex = parseExtra(r.extraJson);
         const st = classifyVerifyStatus(r.statusVerifikasi);
-        const cekBtn = st === "Disetujui" ? `<button onclick="openPublicVerifyModal('${escapeHtml(r.noSurat)}')" class="text-teal-700 text-xs font-semibold">Cek</button>` : `<span class="text-slate-400 text-xs">Draft</span>`;
-        const verBtn = canVerify ? `<button onclick="openVerifyModal(state.keluar[${i}])" class="text-amber-700 text-xs font-semibold">Verifikasi</button>` : "";
+        const approved = isSuratApproved(r.statusVerifikasi, ex.checkedBy);
+        const badgeText = approved ? "Disetujui" : (ex.checkedBy ? "Dicek Kepala (Belum Sah)" : st);
+        const cekBtn = approved ? `<button onclick="openPublicVerifyModal('${escapeHtml(r.noSurat)}')" class="text-teal-700 text-xs font-semibold">Cek</button>` : `<span class="text-slate-400 text-xs">Draft</span>`;
+        const verBtn = canVerify ? `<button onclick="openVerifyModal(state.keluar[${i}])" class="text-amber-700 text-xs font-semibold">Cek &amp; Verifikasi</button>` : "";
+        const printBtn = approved ? `<button onclick="printArchiveSurat(state.keluar[${i}])" class="text-emerald-700 text-xs font-semibold">Cetak</button>` : "";
+        const pubBtn = approved ? `<button onclick="publishArchiveSurat(state.keluar[${i}])" class="text-cyan-700 text-xs font-semibold">Publikasi</button>` : "";
         const editBtn = getRolePerm().tabs.includes("keluar") ? `<button onclick="startEditKeluarByObj(state.keluar[${i}])" class="text-blue-700 text-xs font-semibold">Edit</button>` : "";
         const delBtn = isAdmin ? `<button onclick="deleteItem('keluar','${r.id}')" class="text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>` : "";
-        return `<tr class="border-b"><td class="p-2">${r.tglSurat||"-"}</td><td class="p-2">${r.noSurat||"-"}</td><td class="p-2">${r.jenis||"-"}</td><td class="p-2">${r.tujuan||"-"}</td><td class="p-2">${r.perihal||"-"}</td><td class="p-2 font-semibold ${st==="Disetujui"?"text-emerald-700":"text-amber-700"}">${st}</td><td class="p-2 whitespace-nowrap space-x-2">${cekBtn}${verBtn}${editBtn}${delBtn}</td></tr>`;
+        return `<tr class="border-b"><td class="p-2">${r.tglSurat||"-"}</td><td class="p-2">${r.noSurat||"-"}</td><td class="p-2">${r.jenis||"-"}</td><td class="p-2">${r.tujuan||"-"}</td><td class="p-2">${r.perihal||"-"}</td><td class="p-2 font-semibold ${approved?"text-emerald-700":"text-amber-700"}">${badgeText}</td><td class="p-2 whitespace-nowrap space-x-2">${cekBtn}${verBtn}${printBtn}${pubBtn}${editBtn}${delBtn}</td></tr>`;
       }).join("");
     }
 
-    function startEditKeluarByObj(r){ currentSuratId=r.id;realtimeDraftId=r.id;currentVerifyStatus=r.statusVerifikasi||"Menunggu Verifikasi Kepala";$("skJenis").value=r.jenis||"Tugas";$("skTanggal").value=normalizeDateOnly(r.tglSurat);$("skNomor").value=r.noSurat||"";$("skNomor").dataset.auto="0";$("skTujuan").value=r.tujuan||"";$("skPerihal").value=r.perihal||"";$("skIsiEditor").innerHTML=r.isi||"";$("skPenandatangan").value=r.penandatangan||"";if(r.ttdUrl)$("ttdCanvas").dataset.suratTtdUrl=r.ttdUrl;else delete $("ttdCanvas").dataset.suratTtdUrl;onJenisChange();switchTab("keluar"); }
-    async function submitSuratKeluar(e){e.preventDefault();await saveKeluarRealtime();alert("Surat keluar tersimpan (menunggu verifikasi Kepala SKB jika belum disetujui).");await loadAllData();}
+    function startEditKeluarByObj(r){
+      const ex = parseExtra(r.extraJson);
+      currentSuratId=r.id; realtimeDraftId=r.id;
+      currentVerifyStatus=r.statusVerifikasi||"Menunggu Verifikasi Kepala";
+      currentCheckedBy=ex.checkedBy||""; currentCheckedAt=ex.checkedAt||"";
+      $("skJenis").value=r.jenis||"Tugas"; $("skTanggal").value=normalizeDateOnly(r.tglSurat);
+      $("skNomor").value=r.noSurat||""; $("skNomor").dataset.auto="0";
+      $("skTujuan").value=r.tujuan||""; $("skPerihal").value=r.perihal||"";
+      $("skIsiEditor").innerHTML=r.isi||""; $("skPenandatangan").value=r.penandatangan||"";
+      if(r.ttdUrl)$("ttdCanvas").dataset.suratTtdUrl=r.ttdUrl; else delete $("ttdCanvas").dataset.suratTtdUrl;
+      onJenisChange(); switchTab("keluar");
+    }
+
+    async function submitSuratKeluar(e){e.preventDefault();await saveKeluarRealtime();alert("Surat keluar tersimpan (menunggu dicek & diverifikasi Kepala SKB sebelum cetak/publikasi).");await loadAllData();}
     async function submitSuratMasuk(e){e.preventDefault();const f=$("smFile").files[0];await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"addMasuk",tglTerima:$("smTglTerima").value,noAgenda:$("smNoAgenda").value,tglSurat:$("smTglSurat").value,sifat:$("smSifat").value,noSurat:$("smNoSurat").value,pengirim:$("smPengirim").value,perihal:$("smPerihal").value,fileData:f?await fileToBase64(f):"",fileName:f?f.name:"",fileMime:f?f.type:""})});alert("Surat masuk tersimpan!");e.target.reset();await loadAllData();}
-    async function deleteItem(type,id){if(getUser()?.role!=="Admin")return alert("Hanya Admin.");if(!confirm("Hapus data ini?"))return;await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"delete",type,id})});await loadAllData();}
+    async function deleteItem(type,id){if(getUser()?.role!=="Admin")return alert("Hanya Admin.");if(!confirm("Hapus data ini?"))return;await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"delete",actorRole:getUser()?.role||"",type,id})});await loadAllData();}
     function renderUsers(){const actor=getUser(),isAdmin=actor?.role==="Admin";$("tbodyUsers").innerHTML=state.users.map(u=>`<tr class="border-b"><td class="p-2 font-medium">${u.username}</td><td class="p-2">${u.nama}</td><td class="p-2">${u.role}</td><td class="p-2 text-right">${isAdmin&&actor.username.toLowerCase()!==String(u.username).toLowerCase()?`<button onclick="deleteUserAccount('${u.username}')" class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">Hapus</button>`:""}</td></tr>`).join("");}
     async function submitAddUser(e){e.preventDefault();const u=getUser();const j=await(await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"addUser",actorRole:u?.role||"",nama:$("uNama").value,username:$("uUsername").value,password:$("uPassword").value,role:$("uRole").value})})).json();alert(j.status==="success"?"Ditambahkan!":j.message);if(j.status==="success"){e.target.reset();loadAllData();}}
     async function submitChangePassword(e){e.preventDefault();if($("cpNewPass").value!==$("cpConfirmPass").value)return alert("Tidak cocok");const j=await(await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"changePassword",username:getUser().username,oldPassword:$("cpOldPass").value,newPassword:$("cpNewPass").value})})).json();alert(j.status==="success"?"Diperbarui!":j.message);if(j.status==="success")e.target.reset();}
