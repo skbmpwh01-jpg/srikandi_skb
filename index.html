@@ -12,7 +12,7 @@
   <style>
     :root { --colon-col-width: 155px; }
 
-    .paper-frame { background: #fff; color: #000; margin: 0 auto; box-sizing: border-box; }
+    .paper-frame { background: #fff; color: #000; margin: 0 auto; box-sizing: border-box; position: relative; }
     .paper-a4 { width: 210mm; min-height: 297mm; padding: 16mm 18mm; }
     .paper-f4 { width: 215mm; min-height: 330mm; padding: 16mm 18mm; }
 
@@ -44,6 +44,13 @@
       transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
     }
     .btn-verify-glow:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 12px 24px -6px rgba(2, 132, 199, 0.6); }
+
+    .draft-watermark {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; z-index: 20; transform: rotate(-28deg);
+      font-family: sans-serif; font-weight: 900; font-size: 38px; letter-spacing: 0.14em;
+      color: rgba(220, 38, 38, 0.14); text-transform: uppercase; user-select: none;
+    }
 
     @media print {
       .colon-row { display: grid !important; grid-template-columns: var(--colon-col-width) 16px 1fr !important; align-items: baseline !important; }
@@ -108,7 +115,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openPublicVerifyModal()" class="btn-verify-glow px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-shield-check"></i> Verifikasi Keaslian Surat</button>
-          <button onclick="openSettings()" class="px-3 py-1.5 bg-blue-800 hover:bg-blue-700 rounded-lg text-xs font-medium"><i class="fa-solid fa-gear mr-1"></i> Pengaturan &amp; Kop</button>
+          <button id="btnSettingsKop" onclick="openSettings()" class="hidden px-3 py-1.5 bg-blue-800 hover:bg-blue-700 rounded-lg text-xs font-medium"><i class="fa-solid fa-gear mr-1"></i> Pengaturan &amp; Kop</button>
           <button onclick="loadAllData()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-xs font-medium"><i class="fa-solid fa-rotate mr-1"></i> Sinkron</button>
           <button onclick="handleLogout()" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 rounded-lg text-xs font-medium"><i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar</button>
         </div>
@@ -161,17 +168,16 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-lg font-bold text-slate-800">Form Surat Keluar</h3>
               <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleQuickKopEditor()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border rounded-lg text-xs font-semibold text-blue-900">
+                <button type="button" id="btnQuickKop" onclick="toggleQuickKopEditor()" class="hidden px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border rounded-lg text-xs font-semibold text-blue-900">
                   <i class="fa-solid fa-pen-to-square mr-1"></i> Edit Kop
                 </button>
                 <label class="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="toggleAutoSave" checked /> Auto-Save Real-time</label>
               </div>
             </div>
 
-            <!-- Panel Tulis Kop Cepat -->
             <div id="quickKopPanel" class="hidden p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2 text-xs">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-amber-950"><i class="fa-solid fa-heading mr-1"></i> Penulisan Kop Surat</span>
+                <span class="font-bold text-amber-950"><i class="fa-solid fa-heading mr-1"></i> Penulisan Kop Surat (Admin)</span>
                 <div class="flex gap-2">
                   <button type="button" onclick="resetKopDefault()" class="text-slate-600 underline">Reset Default</button>
                   <button type="button" onclick="syncKopToDrive()" class="px-2.5 py-1 bg-blue-900 text-white rounded font-semibold">Simpan Kop</button>
@@ -292,16 +298,18 @@
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <select id="paperSize" onchange="applyPaperSize()" class="border rounded-lg px-3 py-2 text-sm bg-white font-semibold"><option value="A4">Kertas A4</option><option value="F4">Kertas F4</option></select>
                 <button type="submit" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white py-2.5 px-4 rounded-lg text-sm font-semibold">Simpan ke Drive</button>
-                <button type="button" onclick="openVerifyModal()" class="bg-amber-600 hover:bg-amber-700 text-white py-2.5 px-4 rounded-lg text-sm font-semibold">Verifikasi</button>
-                <button type="button" onclick="printVerifiedSurat()" class="bg-slate-700 hover:bg-slate-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold">Cetak / PDF</button>
+                <button type="button" id="btnVerifySurat" onclick="openVerifyModal()" class="hidden bg-amber-600 hover:bg-amber-700 text-white py-2.5 px-4 rounded-lg text-sm font-semibold">Verifikasi Kepala</button>
+                <button type="button" id="btnPrintSurat" onclick="printVerifiedSurat()" class="bg-slate-400 text-white py-2.5 px-4 rounded-lg text-sm font-semibold cursor-not-allowed" title="Menunggu verifikasi Kepala SKB">Cetak / PDF</button>
+                <button type="button" id="btnPublishSurat" onclick="publishVerifiedSurat()" class="bg-teal-700 hover:bg-teal-800 text-white py-2.5 px-4 rounded-lg text-sm font-semibold"><i class="fa-solid fa-globe mr-1"></i> Publikasi</button>
               </div>
-              <p id="verifyStatusText" class="text-xs font-semibold text-amber-700">Status: Menunggu Verifikasi Kepala</p>
+              <p id="verifyStatusText" class="text-xs font-semibold text-amber-700">Status: Menunggu Verifikasi Kepala (Belum sah untuk cetak/publikasi)</p>
             </form>
           </div>
 
           <!-- PREVIEW -->
           <div class="bg-slate-200 p-4 rounded-xl overflow-auto">
             <div id="printArea" class="paper-frame paper-a4 font-serif leading-snug text-[13px] shadow">
+              <div id="draftWatermark" class="draft-watermark">BELUM TERVERIFIKASI</div>
               <div class="flex items-center justify-between border-b-4 border-double border-black pb-2 mb-5 gap-2">
                 <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center"><img id="kopLogoKab" src="" alt="Logo Kab" class="max-h-16 max-w-16 object-contain hidden" /></div>
                 <div class="text-center flex-1 leading-tight">
@@ -358,7 +366,7 @@
 
               <div class="flex items-center gap-3 mt-6 pt-3 border-t border-slate-300">
                 <div id="pvQrCode" class="w-16 h-16 flex-shrink-0"></div>
-                <div class="text-[9.5px] font-sans text-slate-600 leading-tight"><p class="font-bold text-slate-800">Verifikasi Elektronik E-Surat SKB Mempawah</p><p id="pvQrUrl" class="font-mono break-all text-[8.5px]">-</p></div>
+                <div class="text-[9.5px] font-sans text-slate-600 leading-tight"><p id="pvQrLabel" class="font-bold text-amber-700">DRAFT — Menunggu Verifikasi Kepala SKB</p><p id="pvQrUrl" class="font-mono break-all text-[8.5px]">-</p></div>
               </div>
             </div>
           </div>
@@ -398,7 +406,7 @@
             <button onclick="exportCsv('keluar')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold">CSV Keluar</button>
           </div>
         </div>
-        <div class="bg-white p-5 rounded-xl shadow-sm border"><h3 class="font-bold text-blue-900 mb-3">Arsip Surat Masuk</h3><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="bg-slate-100 border-b"><th class="p-2">Tgl Terima</th><th class="p-2">No. Agenda</th><th class="p-2">No. Surat</th><th class="p-2">Pengirim</th><th class="p-2">Perihal</th><th class="p-2">File</th><th class="p-2">Aksi</th></tr></thead><tbody id="tbodyMasuk"></tbody></table></div></div>
+        <div id="arsipMasukCard" class="bg-white p-5 rounded-xl shadow-sm border"><h3 class="font-bold text-blue-900 mb-3">Arsip Surat Masuk</h3><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="bg-slate-100 border-b"><th class="p-2">Tgl Terima</th><th class="p-2">No. Agenda</th><th class="p-2">No. Surat</th><th class="p-2">Pengirim</th><th class="p-2">Perihal</th><th class="p-2">File</th><th class="p-2">Aksi</th></tr></thead><tbody id="tbodyMasuk"></tbody></table></div></div>
         <div class="bg-white p-5 rounded-xl shadow-sm border"><h3 class="font-bold text-emerald-800 mb-3">Arsip Surat Keluar</h3><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead><tr class="bg-slate-100 border-b"><th class="p-2">Tgl Surat</th><th class="p-2">No. Surat</th><th class="p-2">Jenis</th><th class="p-2">Tujuan</th><th class="p-2">Perihal</th><th class="p-2">Status</th><th class="p-2">Aksi</th></tr></thead><tbody id="tbodyKeluar"></tbody></table></div></div>
       </section>
 
@@ -458,10 +466,10 @@
     </div>
   </div>
 
-  <!-- MODAL PENGATURAN & KOP -->
+  <!-- MODAL PENGATURAN & KOP (KHUSUS ADMIN) -->
   <div id="settingsModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">Pengaturan Drive, Kop &amp; Logo</h3><button onclick="closeSettings()"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">Pengaturan Drive, Kop &amp; Logo (Admin)</h3><button onclick="closeSettings()"><i class="fa-solid fa-xmark"></i></button></div>
       <input type="url" id="apiUrlInput" placeholder="URL Web App Apps Script (/exec)" class="w-full border rounded-lg px-3 py-2 text-sm" />
       <div class="p-3 bg-slate-50 rounded-lg border space-y-2">
         <div class="flex items-center justify-between">
@@ -483,9 +491,9 @@
   <!-- MODAL VERIFIKASI KEPALA -->
   <div id="verifyModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">Verifikasi Kepala</h3><button onclick="closeVerifyModal()"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-bold">Verifikasi Legalitas Kepala SKB</h3><button onclick="closeVerifyModal()"><i class="fa-solid fa-xmark"></i></button></div>
       <div class="bg-slate-50 border rounded-lg p-3 text-xs space-y-1"><p><b>No:</b> <span id="vNomor">-</span></p><p><b>Perihal:</b> <span id="vPerihal">-</span></p></div>
-      <select id="vStatus" class="w-full border rounded-lg px-3 py-2 text-sm"><option value="Disetujui">Disetujui &amp; Siap Cetak</option><option value="Revisi">Perlu Revisi</option><option value="Ditolak">Ditolak</option></select>
+      <select id="vStatus" class="w-full border rounded-lg px-3 py-2 text-sm"><option value="Disetujui">Disetujui &amp; Sah Cetak/Publikasi</option><option value="Revisi">Perlu Revisi</option><option value="Ditolak">Ditolak</option></select>
       <textarea id="vCatatan" rows="3" placeholder="Catatan verifikasi..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
       <div class="flex justify-end gap-2"><button onclick="closeVerifyModal()" class="px-4 py-2 text-sm">Batal</button><button onclick="saveVerification(false)" class="px-4 py-2 text-sm bg-blue-900 text-white rounded-lg font-semibold">Simpan</button><button onclick="saveVerification(true)" class="px-4 py-2 text-sm bg-emerald-600 text-white rounded-lg font-semibold">Setujui &amp; Cetak</button></div>
     </div>
@@ -494,16 +502,20 @@
   <script>
     const API_KEY = "skb_mempawah_gas_url", LOGO_KAB_KEY = "skb_logo_kab", LOGO_SKB_KEY = "skb_logo_skb";
     const TTD_KEY = "skb_ttd_url", STEMPEL_KEY = "skb_stempel_url", SESSION_KEY = "skb_session_user";
-    const KOP_KEYS = {
-      b1: "skb_kop_b1", b2: "skb_kop_b2", b3: "skb_kop_b3",
-      alamat: "skb_alamat_kop", kontak: "skb_kontak_kop"
-    };
+    const KOP_KEYS = { b1: "skb_kop_b1", b2: "skb_kop_b2", b3: "skb_kop_b3", alamat: "skb_alamat_kop", kontak: "skb_kontak_kop" };
     const DEFAULT_KOP = {
       b1: "Pemerintah Kabupaten Mempawah",
       b2: "Dinas Pendidikan, Pemuda, Olahraga dan Pariwisata",
       b3: "UPTD SPNF SKB Kabupaten Mempawah",
       alamat: "Jl. Pendidikan / Komplek SKB, Kabupaten Mempawah, Kalimantan Barat",
       kontak: "Kode Pos 78912 • Email: skb.mempawah@gmail.com"
+    };
+
+    const ROLE_PERMISSIONS = {
+      Admin: { tabs: ["dashboard", "keluar", "masuk", "arsip", "users", "logs"], settings: true, verify: true, masukArsip: true },
+      Kepala: { tabs: ["dashboard", "arsip", "users"], settings: false, verify: true, masukArsip: true },
+      TU: { tabs: ["dashboard", "keluar", "masuk", "arsip", "users"], settings: false, verify: false, masukArsip: true },
+      "Pembuat Surat": { tabs: ["dashboard", "keluar", "arsip", "users"], settings: false, verify: false, masukArsip: false }
     };
 
     let state = { masuk: [], keluar: [], users: [], logs: [] };
@@ -513,9 +525,64 @@
     const $ = (id) => document.getElementById(id);
     const getApiUrl = () => localStorage.getItem(API_KEY) || "";
     const getUser = () => JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    const getRolePerm = () => ROLE_PERMISSIONS[getUser()?.role] || ROLE_PERMISSIONS["Pembuat Surat"];
+    const isVerifiedApproved = (st = currentVerifyStatus) => String(st || "").toLowerCase() === "disetujui";
     const escapeHtml = (v) => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const normalizeDateOnly = (val) => { if (!val) return ""; const s = String(val).trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10); const d = new Date(s); return isNaN(d) ? "" : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const formatIndoDate = (str) => { const n = normalizeDateOnly(str); if (!n) return "-"; const m = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]; const d = new Date(n+"T00:00:00"); return isNaN(d) ? str : `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`; };
+
+    function applyRoleAccess() {
+      const u = getUser(); if (!u) return;
+      const perm = getRolePerm();
+      $("btnSettingsKop")?.classList.toggle("hidden", !perm.settings);
+      $("btnQuickKop")?.classList.toggle("hidden", !perm.settings);
+      if (!perm.settings) $("quickKopPanel")?.classList.add("hidden");
+      $("btnVerifySurat")?.classList.toggle("hidden", !perm.verify);
+      $("addUserCard")?.classList.toggle("hidden", u.role !== "Admin");
+      $("arsipMasukCard")?.classList.toggle("hidden", !perm.masukArsip);
+      ["dashboard", "keluar", "masuk", "arsip", "users", "logs"].forEach(t => {
+        $("tab-" + t)?.classList.toggle("hidden", !perm.tabs.includes(t));
+      });
+      syncVerificationGates();
+    }
+
+    function syncVerificationGates() {
+      const approved = isVerifiedApproved();
+      const perm = getRolePerm();
+      $("draftWatermark")?.classList.toggle("hidden", approved);
+      $("verifyStatusText").className = approved ? "text-xs font-semibold text-emerald-700" : "text-xs font-semibold text-amber-700";
+      $("verifyStatusText").textContent = approved
+        ? "Status: Disetujui Kepala SKB (Sah dicetak & dipublikasikan)"
+        : `Status: ${currentVerifyStatus} (Wajib verifikasi Kepala SKB sebelum cetak/publikasi)`;
+
+      const btnPrint = $("btnPrintSurat");
+      if (btnPrint) {
+        btnPrint.className = approved
+          ? "bg-slate-800 hover:bg-slate-700 text-white py-2.5 px-4 rounded-lg text-sm font-semibold"
+          : "bg-slate-400 text-white py-2.5 px-4 rounded-lg text-sm font-semibold cursor-not-allowed";
+        btnPrint.title = approved ? "Cetak / PDF" : "Menunggu verifikasi Kepala SKB";
+      }
+
+      const btnPub = $("btnPublishSurat");
+      if (btnPub) {
+        btnPub.className = approved
+          ? "bg-teal-700 hover:bg-teal-800 text-white py-2.5 px-4 rounded-lg text-sm font-semibold"
+          : "bg-slate-300 text-slate-600 py-2.5 px-4 rounded-lg text-sm font-semibold cursor-not-allowed";
+        btnPub.title = approved ? "Publikasikan verifikasi surat" : "Publikasi terkunci sebelum disetujui Kepala SKB";
+      }
+
+      if ($("pvQrLabel")) {
+        $("pvQrLabel").className = approved ? "font-bold text-emerald-800" : "font-bold text-amber-700";
+        $("pvQrLabel").textContent = approved ? "TERVERIFIKASI — E-Surat SKB Mempawah" : "DRAFT — Belum Sah untuk Publikasi";
+      }
+      if ($("pvQrUrl")) {
+        const no = $("skNomor")?.value || "-";
+        $("pvQrUrl").textContent = approved
+          ? `${location.href.replace(/[^/]*$/,"verifikasi.html")}?token=${encodeURIComponent(currentSuratId || no)}`
+          : "Terkunci sampai berstatus Disetujui";
+      }
+      if (!perm.verify && $("vStatus")) $("vStatus").value = "Disetujui";
+    }
 
     function getKopData() {
       return {
@@ -540,54 +607,26 @@
       localStorage.setItem(KOP_KEYS.b3, k.b3 || DEFAULT_KOP.b3);
       localStorage.setItem(KOP_KEYS.alamat, k.alamat || DEFAULT_KOP.alamat);
       localStorage.setItem(KOP_KEYS.kontak, k.kontak);
-
       const cur = getKopData();
       if ($("pvKopBaris1")) $("pvKopBaris1").textContent = cur.b1;
       if ($("pvKopBaris2")) $("pvKopBaris2").textContent = cur.b2;
       if ($("pvKopBaris3")) $("pvKopBaris3").textContent = cur.b3;
       if ($("pvKopAlamat")) $("pvKopAlamat").textContent = cur.alamat;
       if ($("pvKopKontak")) { $("pvKopKontak").textContent = cur.kontak; $("pvKopKontak").classList.toggle("hidden", !cur.kontak); }
-
       [["kopBaris1", cur.b1], ["kopBaris2", cur.b2], ["kopBaris3", cur.b3], ["kopAlamat", cur.alamat], ["kopKontak", cur.kontak],
        ["setKopBaris1", cur.b1], ["setKopBaris2", cur.b2], ["setKopBaris3", cur.b3], ["setAlamatKop", cur.alamat], ["setKontakKop", cur.kontak]
       ].forEach(([id, val]) => { if ($(id) && document.activeElement !== $(id)) $(id).value = val; });
     }
 
-    function toggleQuickKopEditor() {
-      $("quickKopPanel").classList.toggle("hidden");
-      applyKopInfo();
-    }
-
-    function applyKopFromInputs() {
-      const inQuick = document.activeElement?.id?.startsWith("kop");
-      applyKopInfo({
-        b1: (inQuick ? $("kopBaris1")?.value : $("setKopBaris1")?.value),
-        b2: (inQuick ? $("kopBaris2")?.value : $("setKopBaris2")?.value),
-        b3: (inQuick ? $("kopBaris3")?.value : $("setKopBaris3")?.value),
-        alamat: (inQuick ? $("kopAlamat")?.value : $("setAlamatKop")?.value),
-        kontak: (inQuick ? $("kopKontak")?.value : $("setKontakKop")?.value)
-      });
-    }
-
-    function resetKopDefault() {
-      Object.values(KOP_KEYS).forEach(key => localStorage.removeItem(key));
-      applyKopInfo(DEFAULT_KOP);
-    }
-
+    function toggleQuickKopEditor() { if (!getRolePerm().settings) return alert("Hanya Admin yang dapat mengubah Kop Surat."); $("quickKopPanel").classList.toggle("hidden"); applyKopInfo(); }
+    function applyKopFromInputs() { if (!getRolePerm().settings) return; const inQuick = document.activeElement?.id?.startsWith("kop"); applyKopInfo({ b1: (inQuick ? $("kopBaris1")?.value : $("setKopBaris1")?.value), b2: (inQuick ? $("kopBaris2")?.value : $("setKopBaris2")?.value), b3: (inQuick ? $("kopBaris3")?.value : $("setKopBaris3")?.value), alamat: (inQuick ? $("kopAlamat")?.value : $("setAlamatKop")?.value), kontak: (inQuick ? $("kopKontak")?.value : $("setKontakKop")?.value) }); }
+    function resetKopDefault() { if (!getRolePerm().settings) return; Object.values(KOP_KEYS).forEach(key => localStorage.removeItem(key)); applyKopInfo(DEFAULT_KOP); }
     async function syncKopToDrive() {
-      applyKopFromInputs();
-      const url = getApiUrl();
-      if (!url) return alert("Kop tersimpan di browser. Atur URL Apps Script di Pengaturan untuk sinkron ke Drive.");
-      const cur = getKopData();
-      const j = await (await fetch(url, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "saveKopSettings",
-          kopBaris1: cur.b1, kopBaris2: cur.b2, kopBaris3: cur.b3,
-          alamatKop: cur.alamat, kontakKop: cur.kontak
-        })
-      })).json();
-      alert(j.status === "success" ? "Kop surat tersimpan ke Google Sheets." : (j.message || "Gagal menyimpan kop."));
+      if (!getRolePerm().settings) return alert("Hanya Admin.");
+      applyKopFromInputs(); const url = getApiUrl(); if (!url) return alert("Kop tersimpan lokal.");
+      const cur = getKopData(), u = getUser();
+      const j = await (await fetch(url, { method: "POST", body: JSON.stringify({ action: "saveKopSettings", actorRole: u?.role || "", kopBaris1: cur.b1, kopBaris2: cur.b2, kopBaris3: cur.b3, alamatKop: cur.alamat, kontakKop: cur.kontak }) })).json();
+      alert(j.status === "success" ? "Kop tersimpan ke Drive." : (j.message || "Gagal."));
     }
 
     function openPublicVerifyModal(prefill="") { if (prefill) $("pubVerifyInput").value = prefill; $("publicVerifyModal").classList.remove("hidden"); if ($("pubVerifyInput").value.trim()) checkPublicVerify(); }
@@ -601,7 +640,7 @@
       out.classList.remove("hidden"); out.innerHTML = "Memeriksa keaslian surat...";
       try {
         const j = await (await fetch(`${url}?action=verify&query=${encodeURIComponent(q)}`)).json();
-        if (j.status !== "success") { out.innerHTML = `<span class="text-red-700 font-semibold"><i class="fa-solid fa-circle-xmark mr-1"></i> ${escapeHtml(j.message || "Surat tidak ditemukan")}</span>`; return; }
+        if (j.status !== "success") { out.innerHTML = `<span class="text-red-700 font-semibold"><i class="fa-solid fa-circle-xmark mr-1"></i> ${escapeHtml(j.message || "Surat tidak sah / belum diverifikasi")}</span>`; return; }
         const s = j.surat;
         out.innerHTML = `<div class="text-emerald-700 font-bold text-sm"><i class="fa-solid fa-circle-check mr-1"></i> ${escapeHtml(s.statusVerifikasi)}</div><div><b>Nomor:</b> ${escapeHtml(s.noSurat)}</div><div><b>Jenis &amp; Tanggal:</b> ${escapeHtml(s.jenis)} (${escapeHtml(s.tglSurat)})</div><div><b>Tujuan:</b> ${escapeHtml(s.tujuan)}</div><div><b>Perihal:</b> ${escapeHtml(s.perihal)}</div><div><b>Penandatangan:</b> ${escapeHtml(s.penandatangan)}</div>`;
       } catch (_) { out.innerHTML = `<span class="text-red-700 font-semibold">Gagal menghubungi server verifikasi.</span>`; }
@@ -629,25 +668,13 @@
     function drawDataUrlToCanvas(dataUrl) {
       const canvas = $("ttdCanvas"); if (!canvas || !dataUrl) return;
       const ctx = canvas.getContext("2d"), img = new Image();
-      img.onload = () => {
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-        const s = Math.min(canvas.width/img.width, canvas.height/img.height, 1);
-        const w = img.width*s, h = img.height*s;
-        ctx.drawImage(img, (canvas.width-w)/2, (canvas.height-h)/2, w, h);
-        applyTtd(canvas.toDataURL("image/png")); updatePreview();
-      };
+      img.onload = () => { ctx.clearRect(0,0,canvas.width,canvas.height); const s = Math.min(canvas.width/img.width, canvas.height/img.height, 1); const w = img.width*s, h = img.height*s; ctx.drawImage(img, (canvas.width-w)/2, (canvas.height-h)/2, w, h); applyTtd(canvas.toDataURL("image/png")); updatePreview(); };
       img.src = dataUrl;
     }
     function removeWhiteBackground(dataUrl, threshold = 235) {
       return new Promise((resolve) => {
         const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
-          const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
-          const id = ctx.getImageData(0,0,c.width,c.height), d = id.data;
-          for (let i = 0; i < d.length; i += 4) { if (d[i]>=threshold && d[i+1]>=threshold && d[i+2]>=threshold) d[i+3]=0; }
-          ctx.putImageData(id,0,0); resolve(c.toDataURL("image/png"));
-        };
+        img.onload = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0); const id = ctx.getImageData(0,0,c.width,c.height), d = id.data; for (let i = 0; i < d.length; i += 4) { if (d[i]>=threshold && d[i+1]>=threshold && d[i+2]>=threshold) d[i+3]=0; } ctx.putImageData(id,0,0); resolve(c.toDataURL("image/png")); };
         img.onerror = () => resolve(dataUrl); img.src = dataUrl;
       });
     }
@@ -659,153 +686,112 @@
       r.onload = async () => { rawUploadedTtdDataUrl = r.result; await reprocessUploadedTtd(); setTtdStatus("Siap di-upload: "+file.name, "text-blue-700"); };
       r.readAsDataURL(file);
     }
-    async function reprocessUploadedTtd() {
-      if (!rawUploadedTtdDataUrl) return;
-      const out = $("ttdRemoveWhiteBg")?.checked ? await removeWhiteBackground(rawUploadedTtdDataUrl) : rawUploadedTtdDataUrl;
-      drawDataUrlToCanvas(out);
-    }
+    async function reprocessUploadedTtd() { if (!rawUploadedTtdDataUrl) return; const out = $("ttdRemoveWhiteBg")?.checked ? await removeWhiteBackground(rawUploadedTtdDataUrl) : rawUploadedTtdDataUrl; drawDataUrlToCanvas(out); }
     async function uploadSignatureToDrive() {
       const apiUrl = getApiUrl(), canvas = $("ttdCanvas"); if (!canvas) return;
       const dataUrl = canvas.toDataURL("image/png"), scope = $("ttdScope")?.value || "global";
       const file = $("uploadTtdFile")?.files?.[0], signer = ($("stNamaPejabat")?.value || getUser()?.username || "kepala").trim();
       const fileName = file ? file.name.replace(/\.[^.]+$/, "")+".png" : `ttd_${signer}_${Date.now()}.png`;
       applyTtd(dataUrl); updatePreview();
-      if (!apiUrl) { setTtdStatus("Lokal saja (atur URL Apps Script)", "text-amber-700"); return openSettings(); }
-      const btn = $("btnUploadTtdDrive"); if (btn) { btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin mr-1"></i> Mengupload...'; }
-      setTtdStatus("Mengupload ke Google Drive...", "text-blue-700");
-      try {
-        const u = getUser() || {};
-        const j = await (await fetch(apiUrl, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "saveSignature", scope, signerKey: signer,
-            fileData: dataUrl.split(",")[1] || dataUrl, fileName, fileMime: "image/png",
-            nipKepala: ($("skNip")?.value || "").trim(),
-            actorUsername: u.username || "", actorNama: u.nama || "", actorRole: u.role || ""
-          })
-        })).json();
-        if (j.status === "success" && j.url) {
-          if (scope === "global") localStorage.setItem(TTD_KEY, j.url); else canvas.dataset.suratTtdUrl = j.url;
-          applyTtd(j.url); updatePreview();
-          setTtdStatus(scope === "global" ? "Tersimpan di Drive (Global)" : "Tersimpan di Drive (Surat Ini)", "text-emerald-700");
-          if ($("toggleAutoSave")?.checked) triggerRealtimePreview();
-        } else { setTtdStatus("Gagal upload", "text-red-600"); alert(j.message || "Gagal upload TTD."); }
-      } catch (_) { setTtdStatus("Kesalahan jaringan", "text-red-600"); }
-      finally { if (btn) { btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload ke Drive'; } }
+      if (!apiUrl) { setTtdStatus("Lokal saja", "text-amber-700"); return; }
+      const u = getUser() || {};
+      const j = await (await fetch(apiUrl, { method: "POST", body: JSON.stringify({ action: "saveSignature", scope, signerKey: signer, fileData: dataUrl.split(",")[1] || dataUrl, fileName, fileMime: "image/png", nipKepala: ($("skNip")?.value || "").trim(), actorUsername: u.username || "", actorNama: u.nama || "", actorRole: u.role || "" }) })).json();
+      if (j.status === "success" && j.url) { if (scope === "global") localStorage.setItem(TTD_KEY, j.url); else canvas.dataset.suratTtdUrl = j.url; applyTtd(j.url); updatePreview(); setTtdStatus("Tersimpan di Drive", "text-emerald-700"); }
+      else alert(j.message || "Gagal upload TTD.");
     }
 
-    function openSettings(){
-      $("apiUrlInput").value = getApiUrl();
-      applyKopInfo();
-      $("urlLogoKab").value = localStorage.getItem(LOGO_KAB_KEY) || "";
-      $("urlLogoSkb").value = localStorage.getItem(LOGO_SKB_KEY) || "";
-      $("settingsModal").classList.remove("hidden");
-    }
+    function openSettings(){ if (!getRolePerm().settings) return alert("Hanya Admin."); $("apiUrlInput").value = getApiUrl(); applyKopInfo(); $("urlLogoKab").value = localStorage.getItem(LOGO_KAB_KEY) || ""; $("urlLogoSkb").value = localStorage.getItem(LOGO_SKB_KEY) || ""; $("settingsModal").classList.remove("hidden"); }
     function closeSettings(){ $("settingsModal").classList.add("hidden"); }
     async function saveSettings(){
+      if (!getRolePerm().settings) return alert("Hanya Admin.");
       const url = $("apiUrlInput").value.trim(); if (url) localStorage.setItem(API_KEY, url);
-      const kop = {
-        b1: $("setKopBaris1").value.trim() || DEFAULT_KOP.b1,
-        b2: $("setKopBaris2").value.trim() || DEFAULT_KOP.b2,
-        b3: $("setKopBaris3").value.trim() || DEFAULT_KOP.b3,
-        alamat: $("setAlamatKop").value.trim() || DEFAULT_KOP.alamat,
-        kontak: $("setKontakKop").value.trim()
-      };
+      const kop = { b1: $("setKopBaris1").value.trim() || DEFAULT_KOP.b1, b2: $("setKopBaris2").value.trim() || DEFAULT_KOP.b2, b3: $("setKopBaris3").value.trim() || DEFAULT_KOP.b3, alamat: $("setAlamatKop").value.trim() || DEFAULT_KOP.alamat, kontak: $("setKontakKop").value.trim() };
       applyKopInfo(kop);
-      const fk = $("fileLogoKab").files[0], fs = $("fileLogoSkb").files[0], uk = $("urlLogoKab").value.trim(), us = $("urlLogoSkb").value.trim();
+      const fk = $("fileLogoKab").files[0], fs = $("fileLogoSkb").files[0], uk = $("urlLogoKab").value.trim(), us = $("urlLogoSkb").value.trim(), u = getUser();
       if (url) {
-        await fetch(url, { method: "POST", body: JSON.stringify({ action: "saveKopSettings", kopBaris1: kop.b1, kopBaris2: kop.b2, kopBaris3: kop.b3, alamatKop: kop.alamat, kontakKop: kop.kontak }) });
-        if (fk || uk) { const p = { action: "saveLogo", key: "logoKab", logoUrl: uk }; if (fk) { p.fileData = await fileToBase64(fk); p.fileName = fk.name; p.fileMime = fk.type; } const j = await (await fetch(url, { method: "POST", body: JSON.stringify(p) })).json(); if (j.url) applyLogos(j.url, null); }
-        if (fs || us) { const p = { action: "saveLogo", key: "logoSkb", logoUrl: us }; if (fs) { p.fileData = await fileToBase64(fs); p.fileName = fs.name; p.fileMime = fs.type; } const j = await (await fetch(url, { method: "POST", body: JSON.stringify(p) })).json(); if (j.url) applyLogos(null, j.url); }
+        await fetch(url, { method: "POST", body: JSON.stringify({ action: "saveKopSettings", actorRole: u?.role || "", kopBaris1: kop.b1, kopBaris2: kop.b2, kopBaris3: kop.b3, alamatKop: kop.alamat, kontakKop: kop.kontak }) });
+        if (fk || uk) { const p = { action: "saveLogo", actorRole: u?.role || "", key: "logoKab", logoUrl: uk }; if (fk) { p.fileData = await fileToBase64(fk); p.fileName = fk.name; p.fileMime = fk.type; } const j = await (await fetch(url, { method: "POST", body: JSON.stringify(p) })).json(); if (j.url) applyLogos(j.url, null); }
+        if (fs || us) { const p = { action: "saveLogo", actorRole: u?.role || "", key: "logoSkb", logoUrl: us }; if (fs) { p.fileData = await fileToBase64(fs); p.fileName = fs.name; p.fileMime = fs.type; } const j = await (await fetch(url, { method: "POST", body: JSON.stringify(p) })).json(); if (j.url) applyLogos(null, j.url); }
         loadAllData();
-      } else {
-        if (uk) applyLogos(uk, null);
-        if (us) applyLogos(null, us);
-      }
+      } else { if (uk) applyLogos(uk, null); if (us) applyLogos(null, us); }
       closeSettings();
     }
 
     async function handleLogin(e){
-      e.preventDefault(); const url=getApiUrl();
-      if(!url){ alert("URL Web App Apps Script belum diatur. Silakan buka Pengaturan terlebih dahulu."); return openSettings(); }
-      try{
-        const j=await(await fetch(url,{method:"POST",body:JSON.stringify({action:"login",username:$("loginUser").value.trim(),password:$("loginPass").value.trim()})})).json();
-        if(j.status==="success"){ localStorage.setItem(SESSION_KEY,JSON.stringify(j.user)); showApp(); return; }
-        alert(j.message||"Login gagal");
-      }catch(_){ alert("Gagal terhubung ke server login."); }
+      e.preventDefault(); const url = getApiUrl();
+      if (!url) { alert("URL Web App Apps Script belum diatur."); return; }
+      try {
+        const j = await (await fetch(url, { method: "POST", body: JSON.stringify({ action: "login", username: $("loginUser").value.trim(), password: $("loginPass").value.trim() }) })).json();
+        if (j.status === "success") { localStorage.setItem(SESSION_KEY, JSON.stringify(j.user)); showApp(); return; }
+        alert(j.message || "Login gagal");
+      } catch (_) { alert("Gagal terhubung ke server login."); }
     }
     function handleLogout(){ localStorage.removeItem(SESSION_KEY); location.reload(); }
 
     function showApp(){
-      const u=getUser(); if(!u)return; const isAdmin=u.role==="Admin";
+      const u = getUser(); if (!u) return;
       $("loginScreen").classList.add("hidden"); $("appScreen").classList.remove("hidden");
-      $("userBadge").textContent=`${u.nama} (${u.role}) — UPTD SPNF SKB Kabupaten Mempawah`;
-      $("tab-logs").classList.toggle("hidden",!isAdmin); $("addUserCard").classList.toggle("hidden",!isAdmin);
-      if(getApiUrl())loadAllData();
-      if(syncIntervalId)clearInterval(syncIntervalId);
-      syncIntervalId=setInterval(()=>{if(getApiUrl()&&getUser()&&!document.hidden)loadAllData();},15000);
+      $("userBadge").textContent = `${u.nama} (${u.role}) — UPTD SPNF SKB Kabupaten Mempawah`;
+      applyRoleAccess();
+      const perm = getRolePerm();
+      const activeTab = document.querySelector(".tab-view:not(.hidden)")?.id?.replace("view-", "");
+      if (!activeTab || !perm.tabs.includes(activeTab)) switchTab(perm.tabs[0] || "dashboard");
+      if (getApiUrl()) loadAllData();
+      if (syncIntervalId) clearInterval(syncIntervalId);
+      syncIntervalId = setInterval(() => { if (getApiUrl() && getUser() && !document.hidden) loadAllData(); }, 15000);
       renderMonthlyChart(); renderVerificationChart();
     }
 
     function switchTab(name){
-      document.querySelectorAll(".tab-view").forEach(v=>v.classList.add("hidden")); $("view-"+name).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b=>b.className="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700");
-      $("tab-"+name).className="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-blue-900 text-white";
-      if(name==="keluar"&&!$("skNomor").value)fetchAutoNumber();
-      if(name==="masuk")fetchNextAgenda(false);
+      const perm = getRolePerm();
+      if (!perm.tabs.includes(name)) name = perm.tabs[0] || "dashboard";
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden")); $("view-" + name).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700");
+      $("tab-" + name).className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-blue-900 text-white";
+      if (name === "keluar" && !$("skNomor").value) fetchAutoNumber();
+      if (name === "masuk") fetchNextAgenda(false);
     }
 
-    async function fetchAutoNumber(force=false){
-      const jenis=$("skJenis").value, year=($("skTanggal").value||new Date().toISOString().slice(0,10)).slice(0,4), url=getApiUrl();
-      if(url){try{const j=await(await fetch(`${url}?action=nextNumber&jenis=${encodeURIComponent(jenis)}&year=${year}`)).json();if(j.status==="success"&&(force||$("skNomor").dataset.auto!=="0")){$("skNomor").value=j.noSurat;$("skNomor").dataset.auto="1";updatePreview();return;}}catch(_){}}
-      if(force||!$("skNomor").value){$("skNomor").value=`421.9/SKB/001/SKB-MPW/${year}`;$("skNomor").dataset.auto="1";updatePreview();}
-    }
-    async function fetchNextAgenda(force=false){
-      const year=($("smTglTerima").value||new Date().toISOString().slice(0,10)).slice(0,4), url=getApiUrl(); let next=`001/SM/SKB-MPW/${year}`;
-      if(url){try{const j=await(await fetch(`${url}?action=nextAgenda&year=${year}`)).json();if(j.status==="success"&&j.noAgenda)next=j.noAgenda;}catch(_){}}
-      $("smNoAgenda").value=next; $("smNoAgenda").dataset.auto="1";
-    }
+    async function fetchAutoNumber(force=false){ const jenis=$("skJenis").value, year=($("skTanggal").value||new Date().toISOString().slice(0,10)).slice(0,4), url=getApiUrl(); if(url){try{const j=await(await fetch(`${url}?action=nextNumber&jenis=${encodeURIComponent(jenis)}&year=${year}`)).json();if(j.status==="success"&&(force||$("skNomor").dataset.auto!=="0")){$("skNomor").value=j.noSurat;$("skNomor").dataset.auto="1";updatePreview();return;}}catch(_){}} if(force||!$("skNomor").value){$("skNomor").value=`421.9/SKB/001/SKB-MPW/${year}`;$("skNomor").dataset.auto="1";updatePreview();} }
+    async function fetchNextAgenda(force=false){ const year=($("smTglTerima").value||new Date().toISOString().slice(0,10)).slice(0,4), url=getApiUrl(); let next=`001/SM/SKB-MPW/${year}`; if(url){try{const j=await(await fetch(`${url}?action=nextAgenda&year=${year}`)).json();if(j.status==="success"&&j.noAgenda)next=j.noAgenda;}catch(_){}} $("smNoAgenda").value=next; $("smNoAgenda").dataset.auto="1"; }
 
     function execEditorCmd(cmd,val=null){ $("skIsiEditor").focus(); document.execCommand(cmd,false,val); syncEditorToInput(); }
     function setColonRulerWidth(px){ const v=Math.min(280,Math.max(70,parseInt(px,10)||155)); document.documentElement.style.setProperty("--colon-col-width",v+"px"); if($("colonRuler"))$("colonRuler").value=String(v); if($("colonRulerVal"))$("colonRulerVal").textContent=v+"px"; triggerRealtimePreview(); }
     function insertColonRow(){ $("skIsiEditor").focus(); document.execCommand("insertHTML",false,`<div class="colon-row"><div class="colon-label" contenteditable="true">Nama</div><div class="colon-sep">:</div><div class="colon-val" contenteditable="true">xxxxxx</div></div><p><br></p>`); syncEditorToInput(); }
-    function alignColonLinesInEditor(){
-      let changed=false;
-      Array.from($("skIsiEditor").querySelectorAll("p, div")).forEach(el=>{
-        if(el.classList.contains("colon-row")||el.closest(".colon-row"))return;
-        const m=(el.innerText||"").trim().match(/^([A-Za-z0-9 .()/,-]{2,45}?)\s*:\s*(.+)$/); if(!m)return;
-        const row=document.createElement("div"); row.className="colon-row";
-        row.innerHTML=`<div class="colon-label" contenteditable="true">${escapeHtml(m[1].trim())}</div><div class="colon-sep">:</div><div class="colon-val" contenteditable="true">${escapeHtml(m[2].trim())}</div>`;
-        el.replaceWith(row); changed=true;
-      });
-      if(changed) syncEditorToInput();
-    }
+    function alignColonLinesInEditor(){ let changed=false; Array.from($("skIsiEditor").querySelectorAll("p, div")).forEach(el=>{ if(el.classList.contains("colon-row")||el.closest(".colon-row"))return; const m=(el.innerText||"").trim().match(/^([A-Za-z0-9 .()/,-]{2,45}?)\s*:\s*(.+)$/); if(!m)return; const row=document.createElement("div"); row.className="colon-row"; row.innerHTML=`<div class="colon-label" contenteditable="true">${escapeHtml(m[1].trim())}</div><div class="colon-sep">:</div><div class="colon-val" contenteditable="true">${escapeHtml(m[2].trim())}</div>`; el.replaceWith(row); changed=true; }); if(changed) syncEditorToInput(); }
     function syncEditorToInput(){ $("skIsi").value=$("skIsiEditor").innerHTML; triggerRealtimePreview(); }
 
     const EDUCATION_TEMPLATES = {
       tugas_diklat:{jenis:"Tugas",perihal:"Bimbingan Teknis / Tugas Kedinasan",dasar:"Program Kerja UPTD SPNF SKB Kabupaten Mempawah.",nama:"Basirin",jabatan:"Tutor",lembaga:"PKBM Syaikhona",untuk:"Melaksanakan tugas kedinasan.",hari:"Selasa s.d. Jumat",tglKegiatan:"1 s.d. 4 Desember 2026",tempat:"Kabupaten Mempawah"},
-      ket_aktif:{jenis:"Keterangan",perihal:"Surat Keterangan Aktif",html:`<p>Yang bertanda tangan di bawah ini menerangkan bahwa:</p><div class="colon-row"><div class="colon-label">Nama</div><div class="colon-sep">:</div><div class="colon-val">xxxxxx</div></div><div class="colon-row"><div class="colon-label">Jabatan</div><div class="colon-sep">:</div><div class="colon-val">Tutor / Warga Belajar</div></div>`},
+      ket_aktif:{jenis:"Keterangan",perihal:"Surat Keterangan Aktif",html:`<p>Yang bertanda tangan di bawah ini menerangkan bahwa:</p><div class="colon-row"><div class="colon-label">Nama</div><div class="colon-sep">:</div><div class="colon-val">xxxxxx</div></div>`},
       undangan_rapat:{jenis:"Undangan",tujuan:"Pendidik & Wali Warga Belajar",perihal:"Undangan Rapat Koordinasi",html:`<p>Dengan hormat, mengundang Bapak/Ibu untuk hadir pada rapat koordinasi.</p>`},
-      nota_dinas:{jenis:"Umum",tujuan:"Kasubbag TU",perihal:"Nota Dinas Internal",html:`<div class="colon-row"><div class="colon-label">Dari</div><div class="colon-sep">:</div><div class="colon-val">Kepala UPTD SPNF SKB</div></div><p>Mohon kelengkapan administrasi segera ditindaklanjuti.</p>`},
+      nota_dinas:{jenis:"Umum",tujuan:"Kasubbag TU",perihal:"Nota Dinas Internal",html:`<p>Mohon kelengkapan administrasi segera ditindaklanjuti.</p>`},
       pengantar:{jenis:"Umum",tujuan:"Dinas Pendidikan Kab. Mempawah",perihal:"Pengantar Berkas",html:`<p>Bersama ini kami sampaikan berkas kedinasan untuk diperiksa.</p>`}
     };
-    function applyEducationTemplate(){
-      const tpl=EDUCATION_TEMPLATES[$("templatePreset").value]; if(!tpl)return;
-      $("skJenis").value=tpl.jenis; onJenisChange();
-      if(tpl.jenis==="Tugas"){["dasar","nama","jabatan","lembaga","untuk","hari","tglKegiatan","tempat"].forEach(k=>{if($("st"+k[0].toUpperCase()+k.slice(1)))$("st"+k[0].toUpperCase()+k.slice(1)).value=tpl[k]||"";});$("skPerihal").value=tpl.perihal||"";}
-      else{if(tpl.tujuan)$("skTujuan").value=tpl.tujuan;if(tpl.perihal)$("skPerihal").value=tpl.perihal;$("skIsiEditor").innerHTML=tpl.html||"";syncEditorToInput();}
-      triggerRealtimePreview();
-    }
+    function applyEducationTemplate(){ const tpl=EDUCATION_TEMPLATES[$("templatePreset").value]; if(!tpl)return; $("skJenis").value=tpl.jenis; onJenisChange(); if(tpl.jenis==="Tugas"){["dasar","nama","jabatan","lembaga","untuk","hari","tglKegiatan","tempat"].forEach(k=>{if($("st"+k[0].toUpperCase()+k.slice(1)))$("st"+k[0].toUpperCase()+k.slice(1)).value=tpl[k]||"";});$("skPerihal").value=tpl.perihal||"";} else{if(tpl.tujuan)$("skTujuan").value=tpl.tujuan;if(tpl.perihal)$("skPerihal").value=tpl.perihal;$("skIsiEditor").innerHTML=tpl.html||"";syncEditorToInput();} triggerRealtimePreview(); }
     function onJenisChange(){ const isTugas=$("skJenis").value==="Tugas"; $("tugasFields").classList.toggle("hidden",!isTugas); $("standardFields").classList.toggle("hidden",isTugas); fetchAutoNumber(true); updatePreview(); }
-    function triggerRealtimePreview(){ updatePreview(); if(!$("toggleAutoSave")?.checked)return; clearTimeout(autoSaveTimer); $("realtimeStatus").textContent="Menyimpan perubahan..."; autoSaveTimer=setTimeout(saveKeluarRealtime,1500); }
+
+    function triggerRealtimePreview(){
+      if (isVerifiedApproved() && !["Kepala","Admin"].includes(getUser()?.role || "")) {
+        currentVerifyStatus = "Menunggu Verifikasi Kepala";
+      }
+      updatePreview();
+      if (!$("toggleAutoSave")?.checked) return;
+      clearTimeout(autoSaveTimer);
+      $("realtimeStatus").textContent = "Menyimpan perubahan...";
+      autoSaveTimer = setTimeout(saveKeluarRealtime, 1500);
+    }
+
     async function saveKeluarRealtime(){
       const url=getApiUrl(); if(!url)return;
       const jenis=$("skJenis").value, suratTtdUrl=$("ttdCanvas")?.dataset?.suratTtdUrl||"";
       const ttdUrl=$("useTtd")?.checked?(suratTtdUrl||localStorage.getItem(TTD_KEY)||""):"";
       const extra={dasar:$("stDasar").value,nama:$("stNama").value,jabatan:$("stJabatan").value,lembaga:$("stLembaga").value,untuk:$("stUntuk").value,hari:$("stHari").value,tglKegiatan:$("stTglKegiatan").value,tempat:$("stTempat").value,namaPejabat:$("stNamaPejabat").value,pangkat:$("stPangkat").value};
-      const j=await(await fetch(url,{method:"POST",body:JSON.stringify({action:"upsertKeluar",id:realtimeDraftId||currentSuratId||"",jenis,tglSurat:$("skTanggal").value,noSurat:$("skNomor").value,tujuan:$("skTujuan").value||extra.nama,perihal:$("skPerihal").value||extra.untuk,isi:$("skIsiEditor").innerHTML,penandatangan:$("skPenandatangan").value,ttdUrl,dibuatOleh:getUser()?.username||"",extraJson:JSON.stringify(extra)})})).json();
-      if(j.status==="success"){realtimeDraftId=j.id;currentSuratId=j.id;$("realtimeStatus").textContent="Tersimpan ke Drive";}
+      const u = getUser() || {};
+      const j=await(await fetch(url,{method:"POST",body:JSON.stringify({action:"upsertKeluar",actorRole:u.role||"",id:realtimeDraftId||currentSuratId||"",jenis,tglSurat:$("skTanggal").value,noSurat:$("skNomor").value,tujuan:$("skTujuan").value||extra.nama,perihal:$("skPerihal").value||extra.untuk,isi:$("skIsiEditor").innerHTML,penandatangan:$("skPenandatangan").value,ttdUrl,dibuatOleh:u.username||"",extraJson:JSON.stringify(extra)})})).json();
+      if(j.status==="success"){realtimeDraftId=j.id;currentSuratId=j.id;if(j.statusVerifikasi)currentVerifyStatus=j.statusVerifikasi;syncVerificationGates();$("realtimeStatus").textContent="Tersimpan ke Drive";}
     }
+
     function updatePreview(){
       applyKopInfo();
       const jenis=$("skJenis").value, tglIndo=formatIndoDate($("skTanggal").value), no=$("skNomor").value||"-", isTengah=(jenis==="Tugas"||jenis==="Keterangan");
@@ -818,14 +804,67 @@
       $("pvStNamaPejabat").textContent=$("stNamaPejabat").value||"-"; $("pvNamaPejabatStd").textContent=$("stNamaPejabat").value||"-"; $("pvStPangkat").textContent=$("stPangkat").value||"";
       const nip=$("skNip").value.trim(); $("pvNipStandar").textContent=nip?"NIP. "+nip:""; $("pvNipTengah").textContent=nip?"NIP. "+nip:"";
       applyTtd($("ttdCanvas")?.dataset?.suratTtdUrl||localStorage.getItem(TTD_KEY)||""); applyStempel(localStorage.getItem(STEMPEL_KEY)||"");
-      if(typeof QRCode!=="undefined"){const u=`${location.href.replace(/[^/]*$/,"verifikasi.html")}?token=${encodeURIComponent(currentSuratId||no)}`;$("pvQrCode").innerHTML="";new QRCode($("pvQrCode"),{text:u,width:62,height:62});$("pvQrUrl").textContent=u;}
+      syncVerificationGates();
+      if(typeof QRCode!=="undefined"){
+        $("pvQrCode").innerHTML="";
+        if(isVerifiedApproved()){
+          const u=`${location.href.replace(/[^/]*$/,"verifikasi.html")}?token=${encodeURIComponent(currentSuratId||no)}`;
+          new QRCode($("pvQrCode"),{text:u,width:62,height:62});
+        } else {
+          $("pvQrCode").innerHTML=`<div class="w-16 h-16 border border-dashed border-amber-500 flex items-center justify-center text-[8px] font-sans font-bold text-amber-700 text-center">LOCKED</div>`;
+        }
+      }
     }
+
     function applyPaperSize(){ $("printArea").classList.toggle("paper-f4",$("paperSize").value==="F4"); $("printArea").classList.toggle("paper-a4",$("paperSize").value!=="F4"); }
     function classifyVerifyStatus(r){ const s=String(r||"").toLowerCase(); if(s.includes("setuju")||s.includes("verif"))return"Disetujui"; if(s.includes("revisi"))return"Revisi"; if(s.includes("tolak"))return"Ditolak"; return"Menunggu"; }
-    function openVerifyModal(obj=null){ if(obj)startEditKeluarByObj(obj); $("vNomor").textContent=$("skNomor").value||"-"; $("vPerihal").textContent=$("skPerihal").value||$("stUntuk").value||"-"; $("verifyModal").classList.remove("hidden"); }
+
+    function openVerifyModal(obj=null){
+      if(!getRolePerm().verify) return alert("Hanya Kepala SKB yang berwenang memverifikasi surat.");
+      if(obj) startEditKeluarByObj(obj);
+      $("vNomor").textContent=$("skNomor").value||"-";
+      $("vPerihal").textContent=$("skPerihal").value||$("stUntuk").value||"-";
+      $("verifyModal").classList.remove("hidden");
+    }
     function closeVerifyModal(){ $("verifyModal").classList.add("hidden"); }
-    async function saveVerification(printAfter){ const u=getUser(); if(u&&u.role!=="Kepala"&&u.role!=="Admin")return alert("Hanya Kepala/Admin."); const status=$("vStatus").value, catatan=$("vCatatan").value.trim(); if(getApiUrl()&&currentSuratId){await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"verifySurat",id:currentSuratId,status,catatan})});await loadAllData();} currentVerifyStatus=status; $("verifyStatusText").textContent="Status: "+status; closeVerifyModal(); if(printAfter&&status==="Disetujui"){applyPaperSize();window.print();} }
-    function printVerifiedSurat(){ const u=getUser(); if(currentVerifyStatus!=="Disetujui"&&u?.role!=="Admin")return openVerifyModal(); applyPaperSize(); window.print(); }
+
+    async function saveVerification(printAfter){
+      const u = getUser();
+      if(!getRolePerm().verify) return alert("Hanya Kepala SKB yang berwenang memverifikasi surat.");
+      const status = $("vStatus").value, catatan = $("vCatatan").value.trim();
+      if(getApiUrl() && currentSuratId){
+        const j = await (await fetch(getApiUrl(), { method:"POST", body:JSON.stringify({ action:"verifySurat", id:currentSuratId, status, catatan, actorUsername:u?.username||"", actorNama:u?.nama||"", actorRole:u?.role||"" }) })).json();
+        if(j.status !== "success") return alert(j.message || "Gagal verifikasi.");
+        await loadAllData();
+      }
+      currentVerifyStatus = status;
+      syncVerificationGates();
+      closeVerifyModal();
+      if(printAfter){
+        if(!isVerifiedApproved()) return alert("Surat belum berstatus Disetujui. Tidak dapat dicetak.");
+        applyPaperSize(); window.print();
+      }
+    }
+
+    function printVerifiedSurat(){
+      if(!isVerifiedApproved()){
+        alert("Surat belum diverifikasi & disetujui oleh Kepala SKB. Cetak/PDF dikunci agar legalitas surat terjaga.");
+        if(getRolePerm().verify) openVerifyModal();
+        return;
+      }
+      applyPaperSize(); window.print();
+    }
+
+    function publishVerifiedSurat(){
+      if(!isVerifiedApproved()){
+        alert("Publikasi QR/verifikasi dikunci sampai Kepala SKB menyetujui surat ini.");
+        return;
+      }
+      const token = currentSuratId || $("skNomor").value;
+      const pubUrl = `${location.href.replace(/[^/]*$/,"verifikasi.html")}?token=${encodeURIComponent(token)}`;
+      navigator.clipboard?.writeText(pubUrl).catch(()=>{});
+      alert("Surat sah & siap dipublikasikan.\nTautan verifikasi:\n" + pubUrl);
+    }
 
     async function loadAllData(){
       const url=getApiUrl(); if(!url)return;
@@ -836,10 +875,7 @@
           $("statMasuk").textContent=state.masuk.length; $("statKeluar").textContent=state.keluar.length; $("statStatus").textContent="Terhubung Real-time";
           if(j.settings){
             applyLogos(j.settings.logoKab,j.settings.logoSkb);
-            applyKopInfo({
-              b1: j.settings.kopBaris1, b2: j.settings.kopBaris2, b3: j.settings.kopBaris3,
-              alamat: j.settings.alamatKop, kontak: j.settings.kontakKop
-            });
+            applyKopInfo({ b1: j.settings.kopBaris1, b2: j.settings.kopBaris2, b3: j.settings.kopBaris3, alamat: j.settings.alamatKop, kontak: j.settings.kontakKop });
             if(j.settings.ttdKepala){applyTtd(j.settings.ttdKepala);setTtdStatus("TTD Global aktif dari Drive","text-emerald-700");}
             if(j.settings.stempel)applyStempel(j.settings.stempel);
           }
@@ -847,23 +883,32 @@
         }
       }catch(_){$("statStatus").textContent="Gagal Sinkron";}
     }
+
     function renderTables(){
-      const kw=($("filterKeyword").value||"").toLowerCase();
+      const kw=($("filterKeyword").value||"").toLowerCase(), canVerify = getRolePerm().verify, isAdmin = getUser()?.role === "Admin";
       const fm=state.masuk.filter(r=>!kw||JSON.stringify(r).toLowerCase().includes(kw));
       const fk=state.keluar.filter(r=>!kw||JSON.stringify(r).toLowerCase().includes(kw));
-      $("tbodyMasuk").innerHTML=fm.map(r=>`<tr class="border-b"><td class="p-2">${r.tglTerima||"-"}</td><td class="p-2">${r.noAgenda||"-"}</td><td class="p-2">${r.noSurat||"-"}</td><td class="p-2">${r.pengirim||"-"}</td><td class="p-2">${r.perihal||"-"}</td><td class="p-2">${r.fileUrl?`<a href="${r.fileUrl}" target="_blank" class="text-blue-700 underline">Lihat</a>`:"-"}</td><td class="p-2"><button onclick="deleteItem('masuk','${r.id}')" class="text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("");
-      $("tbodyKeluar").innerHTML=fk.map((r,i)=>`<tr class="border-b"><td class="p-2">${r.tglSurat||"-"}</td><td class="p-2">${r.noSurat||"-"}</td><td class="p-2">${r.jenis||"-"}</td><td class="p-2">${r.tujuan||"-"}</td><td class="p-2">${r.perihal||"-"}</td><td class="p-2">${classifyVerifyStatus(r.statusVerifikasi)}</td><td class="p-2 whitespace-nowrap space-x-2"><button onclick="openPublicVerifyModal('${escapeHtml(r.noSurat)}')" class="text-teal-700 text-xs font-semibold">Cek</button><button onclick="startEditKeluarByObj(state.keluar[${i}])" class="text-blue-700 text-xs font-semibold">Edit</button><button onclick="deleteItem('keluar','${r.id}')" class="text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button></td></tr>`).join("");
+      $("tbodyMasuk").innerHTML=fm.map(r=>`<tr class="border-b"><td class="p-2">${r.tglTerima||"-"}</td><td class="p-2">${r.noAgenda||"-"}</td><td class="p-2">${r.noSurat||"-"}</td><td class="p-2">${r.pengirim||"-"}</td><td class="p-2">${r.perihal||"-"}</td><td class="p-2">${r.fileUrl?`<a href="${r.fileUrl}" target="_blank" class="text-blue-700 underline">Lihat</a>`:"-"}</td><td class="p-2">${isAdmin?`<button onclick="deleteItem('masuk','${r.id}')" class="text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>`:"-"}</td></tr>`).join("");
+      $("tbodyKeluar").innerHTML=fk.map((r,i)=>{
+        const st = classifyVerifyStatus(r.statusVerifikasi);
+        const cekBtn = st === "Disetujui" ? `<button onclick="openPublicVerifyModal('${escapeHtml(r.noSurat)}')" class="text-teal-700 text-xs font-semibold">Cek</button>` : `<span class="text-slate-400 text-xs">Draft</span>`;
+        const verBtn = canVerify ? `<button onclick="openVerifyModal(state.keluar[${i}])" class="text-amber-700 text-xs font-semibold">Verifikasi</button>` : "";
+        const editBtn = getRolePerm().tabs.includes("keluar") ? `<button onclick="startEditKeluarByObj(state.keluar[${i}])" class="text-blue-700 text-xs font-semibold">Edit</button>` : "";
+        const delBtn = isAdmin ? `<button onclick="deleteItem('keluar','${r.id}')" class="text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>` : "";
+        return `<tr class="border-b"><td class="p-2">${r.tglSurat||"-"}</td><td class="p-2">${r.noSurat||"-"}</td><td class="p-2">${r.jenis||"-"}</td><td class="p-2">${r.tujuan||"-"}</td><td class="p-2">${r.perihal||"-"}</td><td class="p-2 font-semibold ${st==="Disetujui"?"text-emerald-700":"text-amber-700"}">${st}</td><td class="p-2 whitespace-nowrap space-x-2">${cekBtn}${verBtn}${editBtn}${delBtn}</td></tr>`;
+      }).join("");
     }
-    function startEditKeluarByObj(r){ currentSuratId=r.id;realtimeDraftId=r.id;currentVerifyStatus=r.statusVerifikasi||"Menunggu Verifikasi Kepala";$("skJenis").value=r.jenis||"Tugas";$("skTanggal").value=normalizeDateOnly(r.tglSurat);$("skNomor").value=r.noSurat||"";$("skNomor").dataset.auto="0";$("skTujuan").value=r.tujuan||"";$("skPerihal").value=r.perihal||"";$("skIsiEditor").innerHTML=r.isi||"";$("skPenandatangan").value=r.penandatangan||"";if(r.ttdUrl)$("ttdCanvas").dataset.suratTtdUrl=r.ttdUrl;else delete $("ttdCanvas").dataset.suratTtdUrl;$("verifyStatusText").textContent="Status: "+currentVerifyStatus;onJenisChange();switchTab("keluar"); }
-    async function submitSuratKeluar(e){e.preventDefault();await saveKeluarRealtime();alert("Surat keluar tersimpan!");await loadAllData();}
+
+    function startEditKeluarByObj(r){ currentSuratId=r.id;realtimeDraftId=r.id;currentVerifyStatus=r.statusVerifikasi||"Menunggu Verifikasi Kepala";$("skJenis").value=r.jenis||"Tugas";$("skTanggal").value=normalizeDateOnly(r.tglSurat);$("skNomor").value=r.noSurat||"";$("skNomor").dataset.auto="0";$("skTujuan").value=r.tujuan||"";$("skPerihal").value=r.perihal||"";$("skIsiEditor").innerHTML=r.isi||"";$("skPenandatangan").value=r.penandatangan||"";if(r.ttdUrl)$("ttdCanvas").dataset.suratTtdUrl=r.ttdUrl;else delete $("ttdCanvas").dataset.suratTtdUrl;onJenisChange();switchTab("keluar"); }
+    async function submitSuratKeluar(e){e.preventDefault();await saveKeluarRealtime();alert("Surat keluar tersimpan (menunggu verifikasi Kepala SKB jika belum disetujui).");await loadAllData();}
     async function submitSuratMasuk(e){e.preventDefault();const f=$("smFile").files[0];await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"addMasuk",tglTerima:$("smTglTerima").value,noAgenda:$("smNoAgenda").value,tglSurat:$("smTglSurat").value,sifat:$("smSifat").value,noSurat:$("smNoSurat").value,pengirim:$("smPengirim").value,perihal:$("smPerihal").value,fileData:f?await fileToBase64(f):"",fileName:f?f.name:"",fileMime:f?f.type:""})});alert("Surat masuk tersimpan!");e.target.reset();await loadAllData();}
-    async function deleteItem(type,id){if(!confirm("Hapus data ini?"))return;await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"delete",type,id})});await loadAllData();}
+    async function deleteItem(type,id){if(getUser()?.role!=="Admin")return alert("Hanya Admin.");if(!confirm("Hapus data ini?"))return;await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"delete",type,id})});await loadAllData();}
     function renderUsers(){const actor=getUser(),isAdmin=actor?.role==="Admin";$("tbodyUsers").innerHTML=state.users.map(u=>`<tr class="border-b"><td class="p-2 font-medium">${u.username}</td><td class="p-2">${u.nama}</td><td class="p-2">${u.role}</td><td class="p-2 text-right">${isAdmin&&actor.username.toLowerCase()!==String(u.username).toLowerCase()?`<button onclick="deleteUserAccount('${u.username}')" class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs">Hapus</button>`:""}</td></tr>`).join("");}
-    async function submitAddUser(e){e.preventDefault();const j=await(await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"addUser",nama:$("uNama").value,username:$("uUsername").value,password:$("uPassword").value,role:$("uRole").value})})).json();alert(j.status==="success"?"Ditambahkan!":j.message);if(j.status==="success"){e.target.reset();loadAllData();}}
+    async function submitAddUser(e){e.preventDefault();const u=getUser();const j=await(await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"addUser",actorRole:u?.role||"",nama:$("uNama").value,username:$("uUsername").value,password:$("uPassword").value,role:$("uRole").value})})).json();alert(j.status==="success"?"Ditambahkan!":j.message);if(j.status==="success"){e.target.reset();loadAllData();}}
     async function submitChangePassword(e){e.preventDefault();if($("cpNewPass").value!==$("cpConfirmPass").value)return alert("Tidak cocok");const j=await(await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"changePassword",username:getUser().username,oldPassword:$("cpOldPass").value,newPassword:$("cpNewPass").value})})).json();alert(j.status==="success"?"Diperbarui!":j.message);if(j.status==="success")e.target.reset();}
     async function deleteUserAccount(t){if(!confirm(`Hapus ${t}?`))return;const j=await(await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"deleteUser",actorUsername:getUser().username,actorRole:getUser().role,targetUsername:t})})).json();alert(j.status==="success"?"Dihapus!":j.message);loadAllData();}
     function renderLogs(){$("tbodyLogs").innerHTML=state.logs.map(r=>`<tr class="border-b"><td class="p-2">${r.waktu}</td><td class="p-2">${r.username}</td><td class="p-2">${r.nama}</td><td class="p-2">${r.role}</td><td class="p-2">${r.status}</td><td class="p-2">${r.keterangan}</td></tr>`).join("");}
-    async function clearLoginLogs(){await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"clearLogs"})});loadAllData();}
+    async function clearLoginLogs(){const u=getUser();await fetch(getApiUrl(),{method:"POST",body:JSON.stringify({action:"clearLogs",actorRole:u?.role||""})});loadAllData();}
     function exportCsv(type){const rows=type==="masuk"?state.masuk:state.keluar;if(!rows.length)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>Object.values(r).map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}));a.download=`Rekap_${type}.csv`;a.click();}
     function renderMonthlyChart(){const c=$("monthlyMailChart");if(!c||typeof Chart==="undefined")return;const y=$("chartYear").value||"2026",lbl=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],cnt=(rows,f)=>{const a=Array(12).fill(0);rows.forEach(r=>{const d=normalizeDateOnly(r[f]);if(d.startsWith(y+"-"))a[parseInt(d.slice(5,7),10)-1]++;});return a;};if(monthlyMailChartInstance)monthlyMailChartInstance.destroy();monthlyMailChartInstance=new Chart(c,{type:$("chartType").value,data:{labels:lbl,datasets:[{label:"Surat Masuk",data:cnt(state.masuk,"tglTerima"),backgroundColor:"#1e3a8a"},{label:"Surat Keluar",data:cnt(state.keluar,"tglSurat"),backgroundColor:"#059669"}]},options:{responsive:true,maintainAspectRatio:false}});}
     function renderVerificationChart(){const cnt={Disetujui:0,Menunggu:0,Revisi:0,Ditolak:0};state.keluar.forEach(r=>cnt[classifyVerifyStatus(r.statusVerifikasi)]++);$("verifDisetujui").textContent=cnt.Disetujui;$("verifMenunggu").textContent=cnt.Menunggu;$("verifRevisi").textContent=cnt.Revisi;$("verifDitolak").textContent=cnt.Ditolak;const c=$("verificationStatusChart");if(!c||typeof Chart==="undefined")return;if(verificationChartInstance)verificationChartInstance.destroy();verificationChartInstance=new Chart(c,{type:"doughnut",data:{labels:["Disetujui","Menunggu","Revisi","Ditolak"],datasets:[{data:[cnt.Disetujui,cnt.Menunggu,cnt.Revisi,cnt.Ditolak],backgroundColor:["#059669","#d97706","#1d4ed8","#dc2626"]}]},options:{responsive:true,maintainAspectRatio:false}});}
